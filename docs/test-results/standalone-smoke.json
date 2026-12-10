@@ -1,0 +1,26 @@
+[
+  {
+    "check": "fresh install has no sample records",
+    "passed": true
+  },
+  {
+    "check": "saved data survives force stop and relaunch",
+    "passed": true
+  },
+  {
+    "check": "create and search with airplane mode enabled",
+    "passed": true
+  },
+  {
+    "check": "saved records survive full device reboot",
+    "passed": true
+  },
+  {
+    "check": "dark appearance persists after activity recreation",
+    "passed": true
+  },
+  {
+    "check": "home launches with 1.5x system font scale",
+    "passed": true
+  }
+]

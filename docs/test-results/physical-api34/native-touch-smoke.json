@@ -1,0 +1,21 @@
+{
+  "fixtureTitle": "DeviceProbe_71cae747",
+  "checks": [
+    {
+      "check": "native touch saves an incoming text share",
+      "passed": true
+    },
+    {
+      "check": "saved data survives force stop and a new app process",
+      "passed": true
+    },
+    {
+      "check": "only the identified test item is removed through confirmation",
+      "passed": true
+    },
+    {
+      "check": "final home is empty and ready for personal use",
+      "passed": true
+    }
+  ]
+}

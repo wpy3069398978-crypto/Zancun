@@ -1,0 +1,161 @@
+{
+  "device": {
+    "manufacturer": "Xiaomi",
+    "model": "22101316C",
+    "android": "14",
+    "api": 34,
+    "os": "HyperOS OS2.0",
+    "screen": "1080x2400"
+  },
+  "appVersion": "1.0.0",
+  "installedApkSha256": "e921452033f6ff1e0c5ed1067b789335af32fe4b4e149dc507ce88377b742fec",
+  "sameAsDeliveredApk": true,
+  "uniqueTests": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "invalidContentNeverCreatesEmptyOrUnsafeItems",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "partialImageFailureMustBeAcknowledgedBeforeSave",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "staleEditingDraftCannotOverwriteNewerContent",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "draftsAndAttachmentsSurviveAndDeleteSafely",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "backupRoundTripDeduplicatesAndPreservesConflicts",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "missingOriginalImageDoesNotBlockRestoringBackup",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "unsafeOrIncompleteBackupLeavesDatabaseUntouched",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "backupRestoresOriginalImagesTrashAndDraftReferences",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "savePersistsAndRejectsDuplicateSave",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.RepositoryTest",
+      "test": "lifecycleRestoreAndUndoAreIdempotent",
+      "code": 0,
+      "passed": true,
+      "source": "instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.PhysicalDeviceTest",
+      "test": "linkShareSearchAndActivityRecreation",
+      "code": 0,
+      "passed": true,
+      "source": "ui-instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.PhysicalDeviceTest",
+      "test": "textCopyPinExpiryArchiveRestoreAndDelete",
+      "code": 0,
+      "passed": true,
+      "source": "ui-instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.PhysicalDeviceTest",
+      "test": "multiImagePrivateCopyFullscreenAndPinchZoom",
+      "code": 0,
+      "passed": true,
+      "source": "image-instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.PhysicalDeviceTest",
+      "test": "realWorkManagerNotificationAndDetailTarget",
+      "code": 0,
+      "passed": true,
+      "source": "notification-instrumentation.log"
+    },
+    {
+      "class": "com.stash.app.PhysicalDeviceTest",
+      "test": "draftRecoveryAndThemeWithoutResettingPreferences",
+      "code": 0,
+      "passed": true,
+      "source": "ui-instrumentation.log"
+    }
+  ],
+  "nativeSmoke": {
+    "fixtureTitle": "DeviceProbe_71cae747",
+    "checks": [
+      {
+        "check": "native touch saves an incoming text share",
+        "passed": true
+      },
+      {
+        "check": "saved data survives force stop and a new app process",
+        "passed": true
+      },
+      {
+        "check": "only the identified test item is removed through confirmation",
+        "passed": true
+      },
+      {
+        "check": "final home is empty and ready for personal use",
+        "passed": true
+      }
+    ]
+  },
+  "notificationTiming": {
+    "expiresAt": 1796912364152,
+    "workerNotifiedAt": 1796912364191,
+    "observedAt": 1796912364229,
+    "lateByMillis": 77,
+    "shortBackgroundCheck": true,
+    "permissionAllowed": true
+  },
+  "imageZoom": {
+    "sampledPixelDifferences": 322,
+    "originalMediaDeleted": true,
+    "beforeWidth": 1080,
+    "beforeHeight": 2400,
+    "afterWidth": 1080,
+    "afterHeight": 2400,
+    "passed": true
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "device": "api37",
+    "tests": "17",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.000",
+    "timestamp": "2026-12-10T13:52:07",
+    "hostname": "localhost"
+  },
+  {
+    "device": "api30",
+    "tests": "17",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.000",
+    "timestamp": "2026-12-10T13:51:58",
+    "hostname": "localhost"
+  },
+  {
+    "device": "api26",
+    "tests": "17",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.000",
+    "timestamp": "2026-12-10T13:52:09",
+    "hostname": "localhost"
+  }
+]

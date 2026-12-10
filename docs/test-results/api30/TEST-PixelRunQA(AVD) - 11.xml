@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="17" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-10T13:51:58" hostname="localhost">
+  <testsuite name="com.stash.app.AppWorkflowTest" tests="6" failures="0" errors="0" skipped="0" time="26.987" timestamp="2026-12-10T13:51:58" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="externalTextSharePrefillsAndReturns" classname="com.stash.app.AppWorkflowTest" time="7.357" />
+    <testcase name="textLifecycleThroughRealScreens" classname="com.stash.app.AppWorkflowTest" time="6.754" />
+    <testcase name="multiSelectArchivesAllSelectedItems" classname="com.stash.app.AppWorkflowTest" time="2.942" />
+    <testcase name="multipleImagesAreCopiedFromIncomingUris" classname="com.stash.app.AppWorkflowTest" time="2.456" />
+    <testcase name="draftSurvivesActivityRecreation" classname="com.stash.app.AppWorkflowTest" time="3.501" />
+    <testcase name="searchScopesAndThemeWorkThroughSettings" classname="com.stash.app.AppWorkflowTest" time="3.977" />
+  </testsuite>
+  <testsuite name="com.stash.app.ReminderTest" tests="1" failures="0" errors="0" skipped="0" time="0.209" timestamp="2026-12-10T13:51:58" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="expiryWorkerSendsOnceAndSkipsArchivedItems" classname="com.stash.app.ReminderTest" time="0.209" />
+  </testsuite>
+  <testsuite name="com.stash.app.RepositoryTest" tests="10" failures="0" errors="0" skipped="0" time="0.939" timestamp="2026-12-10T13:51:58" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="invalidContentNeverCreatesEmptyOrUnsafeItems" classname="com.stash.app.RepositoryTest" time="0.018" />
+    <testcase name="partialImageFailureMustBeAcknowledgedBeforeSave" classname="com.stash.app.RepositoryTest" time="0.196" />
+    <testcase name="staleEditingDraftCannotOverwriteNewerContent" classname="com.stash.app.RepositoryTest" time="0.080" />
+    <testcase name="draftsAndAttachmentsSurviveAndDeleteSafely" classname="com.stash.app.RepositoryTest" time="0.072" />
+    <testcase name="backupRoundTripDeduplicatesAndPreservesConflicts" classname="com.stash.app.RepositoryTest" time="0.146" />
+    <testcase name="missingOriginalImageDoesNotBlockRestoringBackup" classname="com.stash.app.RepositoryTest" time="0.102" />
+    <testcase name="unsafeOrIncompleteBackupLeavesDatabaseUntouched" classname="com.stash.app.RepositoryTest" time="0.045" />
+    <testcase name="backupRestoresOriginalImagesTrashAndDraftReferences" classname="com.stash.app.RepositoryTest" time="0.117" />
+    <testcase name="savePersistsAndRejectsDuplicateSave" classname="com.stash.app.RepositoryTest" time="0.043" />
+    <testcase name="lifecycleRestoreAndUndoAreIdempotent" classname="com.stash.app.RepositoryTest" time="0.120" />
+  </testsuite>
+</testsuites>

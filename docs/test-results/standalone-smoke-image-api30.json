@@ -1,0 +1,6 @@
+[
+  {
+    "check": "shared image remains viewable after deleting the external original",
+    "passed": true
+  }
+]
