@@ -4,7 +4,9 @@
 
 ## 安装与运行
 
-交付 APK 位于 `dist/Stash-1.0.0-debug.apk`。复制到 Android 8.0 或以上手机，打开文件并按系统提示允许此文件来源安装应用。首次打开没有示例数据。卸载应用会删除本地内容，请先导出备份。
+[**下载 Android 安装包（APK）**](https://github.com/wpy3069398978-crypto/Zancun/releases/download/v1.0.0/Stash-1.0.0-debug.apk) · [发行版与版本说明](https://github.com/wpy3069398978-crypto/Zancun/releases/tag/v1.0.0)
+
+支持 Android 8.0 及以上，当前提供 Debug 签名测试包。手机打开下载的 APK，按系统提示允许此文件来源安装应用即可，无需自行编译。首次打开没有示例数据。卸载应用会删除本地内容，请先导出备份。本机交付副本位于 `dist/Stash-1.0.0-debug.apk`。
 
 Git 仓库包含源码、文档和测试证据；`dist/` 是本机交付目录，不纳入版本控制。克隆项目后可按下方命令自行构建 APK。
 
