@@ -13,7 +13,8 @@ import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-class StashRepository(val context: Context, val database: StashDatabase, val preferences: PreferencesStore) {
+class StashRepository(val context: Context, val database: StashDatabase, val preferences: PreferencesStore,
+    val maintenance: MaintenanceStore = MaintenanceStore(context)) {
     val dao = database.dao()
     val files = FileStore(context)
     internal val mutex = Mutex()
@@ -143,21 +144,47 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
         database.withTransaction { ids.distinct().forEach { id -> if(dao.find(id)?.item?.status == Storage.TRASHED) dao.delete(id) } }
         ids.forEach { ReminderScheduler.cancel(context, it) }; cleanOrphansLocked(true)
     } }
-    suspend fun cleanCache(): Long = withContext(Dispatchers.IO) { mutex.withLock {
-        val before = context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-        // Never remove an active backup staging directory; backup operations share this mutex.
-        context.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
-        cleanOrphansLocked(true); before
+    suspend fun setAutoCleanup(enabled: Boolean, now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) { mutex.withLock {
+        maintenance.setCleanup(enabled, now)
     } }
-    internal suspend fun cleanOrphansLocked(immediate: Boolean) {
+    suspend fun autoCleanTrash(now: Long = System.currentTimeMillis()): Int = withContext(Dispatchers.IO) { mutex.withLock {
+        val state = maintenance.snapshot()
+        if(!state.confirmed || !state.enabled) return@withLock 0
+        val ids = dao.all().map { it.item }.filter { MaintenancePolicy.eligible(it, state, now) }.map { it.id }
+        database.withTransaction { ids.forEach { id ->
+            // Recheck under the same lock used by restore, import, and settings changes.
+            dao.find(id)?.item?.takeIf { MaintenancePolicy.eligible(it, state, now) }?.let { dao.delete(id) }
+        } }
+        ids.forEach { ReminderScheduler.cancel(context, it) }
+        cleanOrphansLocked(true)
+        maintenance.pruneProtections(dao.all().map { it.item })
+        ids.size
+    } }
+    suspend fun cleanCache(): Long = withContext(Dispatchers.IO) { mutex.withLock {
+        // Never remove an active backup staging directory; backup operations share this mutex.
+        var freed = 0L
+        val roots = listOf(context.cacheDir, context.codeCacheDir) + context.externalCacheDirs.filterNotNull()
+        roots.distinctBy { it.canonicalPath }.forEach { root -> root.walkBottomUp().forEach { file ->
+            if(file.isFile) { val size = file.length(); if(file.delete()) freed += size }
+            else if(file != root) file.delete()
+        } }
+        freed + cleanOrphansLocked(true)
+    } }
+    internal suspend fun cleanOrphansLocked(immediate: Boolean): Long {
         val referenced = dao.all().flatMap { it.attachments.map { a -> a.localPath } }.toMutableSet()
         dao.drafts().forEach { referenced.addAll(EditorDraft.fromJson(JSONObject(it.json)).images.map { image -> image.path }) }
         val cutoff = System.currentTimeMillis() - DAY
-        files.root.listFiles()?.forEach { if("images/${it.name}" !in referenced && (immediate || it.lastModified() < cutoff)) it.delete() }
+        var freed = 0L
+        files.root.listFiles()?.forEach { if(it.isFile && "images/${it.name}" !in referenced && (immediate || it.lastModified() < cutoff)) {
+            val size = it.length()
+            if(it.delete()) freed += size else throw java.io.IOException("无法清理未引用文件")
+        } }
+        return freed
     }
-    suspend fun storageBytes(): Long = withContext(Dispatchers.IO) {
-        listOf(context.filesDir, context.getDatabasePath("stash.db").parentFile!!).sumOf { dir -> dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
-    }
+    suspend fun storageUsage(): StorageUsage = withContext(Dispatchers.IO) { mutex.withLock {
+        StorageScanner.measure(context, dao.all(), dao.drafts().map { EditorDraft.fromJson(JSONObject(it.json)) }, files)
+    } }
+    suspend fun storageBytes(): Long = storageUsage().total
 }
 
 fun friendlyError(e: Throwable): String = when(e) {

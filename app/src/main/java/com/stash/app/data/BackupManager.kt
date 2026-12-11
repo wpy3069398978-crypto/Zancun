@@ -35,8 +35,10 @@ class BackupManager(private val repo: StashRepository) {
             put("drafts", JSONArray().apply { drafts.forEach { put(it.toJson()) } })
             put("assets", assets); put("preferences", preferencesJson(repo.preferences.flow.first()))
         }
+        val manifestBytes = manifest.toString(2).toByteArray(Charsets.UTF_8)
+        if(manifestBytes.size > 32L * 1024 * 1024 || paths.size >= 100_000) throw UserError("备份记录索引超过安全限制，请先减少内容后重试")
         repo.context.contentResolver.openOutputStream(uri, "wt")?.use { output -> ZipOutputStream(output).use { zip ->
-            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifest.toString(2).toByteArray(Charsets.UTF_8)); zip.closeEntry()
+            zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifestBytes); zip.closeEntry()
             paths.forEach { path -> zip.putNextEntry(ZipEntry(path)); repo.files.file(path).inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
         } } ?: throw UserError("无法写入所选位置")
     } }
@@ -46,6 +48,9 @@ class BackupManager(private val repo: StashRepository) {
         val createdFiles = mutableListOf<File>()
         var committed = false
         try {
+            // Streaming import may exceed 1GB. Reserve room for BOTH staging and copied assets,
+            // and leave a 32MiB margin instead of exhausting storage with an expanding ZIP.
+            val extractionBudget = ((stage.usableSpace - 32L * 1024 * 1024) / 2).coerceAtLeast(0)
             val names = mutableSetOf<String>(); var total = 0L
             repo.context.contentResolver.openInputStream(uri)?.use { stream -> ZipInputStream(stream).use { zip ->
                 while(true) {
@@ -60,7 +65,8 @@ class BackupManager(private val repo: StashRepository) {
                         while(true) {
                             val count = zip.read(buffer); if(count < 0) break
                             size += count; total += count
-                            if(total > 1024L * 1024 * 1024 || size > if(name == "manifest.json") 32L * 1024 * 1024 else FileStore.MAX_IMAGE_BYTES) throw UserError("备份过大或内容超过限制（解压总量最多1GB）")
+                            if(total > extractionBudget) throw UserError("可用空间不足以安全解压并保存此备份，请先释放空间")
+                            if(size > if(name == "manifest.json") 32L * 1024 * 1024 else FileStore.MAX_IMAGE_BYTES) throw UserError("备份单个文件超过安全限制")
                             if(stage.usableSpace < 5L * 1024 * 1024) throw UserError("可用空间不足，无法安全导入")
                             out.write(buffer, 0, count)
                         }
@@ -134,6 +140,9 @@ class BackupManager(private val repo: StashRepository) {
                 draftIds.add(id)
                 mappedDrafts.add(mapped.copy(id = id, images = mapped.images.map { it.copy(path = copyAsset(it.path)) }))
             }
+            // Persist protection BEFORE inserting rows. A crash can leave harmless extra guards,
+            // never newly imported historical trash without its 30-day grace period.
+            repo.maintenance.protectImported(mappedRows.map { it.item }, System.currentTimeMillis())
             repo.database.withTransaction {
                 mappedRows.forEach { repo.dao.put(it.item); repo.dao.putAttachments(it.attachments) }
                 mappedDrafts.forEach { repo.dao.putDraft(DraftRecord(it.id, it.toJson().toString(), it.updatedAt)) }
@@ -204,7 +213,7 @@ class BackupManager(private val repo: StashRepository) {
         }
         fun parsePreferences(o: JSONObject): AppPreferences {
             val p = AppPreferences(o.getLong("defaultDuration"), o.getBoolean("defaultReminder"), o.getString("theme"), o.getString("sort"), o.getBoolean("showNotificationTitle"))
-            if(p.theme !in listOf("system", "light", "dark") || p.sort !in listOf("expiry", "created", "updated") || p.defaultDuration !in listOf(-1L, HOUR, 6*HOUR, DAY, 3*DAY, 7*DAY, 30*DAY)) throw UserError("备份偏好设置无效")
+            if(p.theme !in listOf("system", "light", "dark") || p.sort !in listOf("expiry", "created", "updated") || EXPIRY_OPTIONS.none { it.first == p.defaultDuration }) throw UserError("备份偏好设置无效")
             return p
         }
     }

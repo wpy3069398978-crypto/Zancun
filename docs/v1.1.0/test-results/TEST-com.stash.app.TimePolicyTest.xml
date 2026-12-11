@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.stash.app.TimePolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T04:58:01.851Z" hostname="YUAN" time="0.018">
+  <properties/>
+  <testcase name="expiryBoundaries" classname="com.stash.app.TimePolicyTest" time="0.001"/>
+  <testcase name="extensionStartsAtLaterInstant" classname="com.stash.app.TimePolicyTest" time="0.0"/>
+  <testcase name="onlySafeWebLinksAreActionable" classname="com.stash.app.TimePolicyTest" time="0.016"/>
+  <testcase name="pinnedDoesNotChangeExpiryClassification" classname="com.stash.app.TimePolicyTest" time="0.001"/>
+  <testcase name="noPrematureExpiryInDisplay" classname="com.stash.app.TimePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

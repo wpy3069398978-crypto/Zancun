@@ -228,6 +228,14 @@ class PhysicalDeviceTest {
             put("afterWidth", after.width); put("afterHeight", after.height); put("passed", true)
         }.toString(2))
         screenshot("phone-image-zoomed.png", dialog = true)
+        compose.onNodeWithContentDescription("缩小图片").performClick()
+        compose.onNodeWithContentDescription("复位图片").performClick()
+        compose.waitForIdle()
+        val resetPixels = image.captureToImage().toPixelMap()
+        var matches = 0
+        for(y in 1 until 20) for(x in 1 until 20) if(before[x*before.width/20,y*before.height/20] == resetPixels[x*resetPixels.width/20,y*resetPixels.height/20]) matches++
+        assertTrue("Reset button must restore the fitted image", matches > 340)
+        screenshot("phone-image-reset.png", dialog = true)
         compose.onNodeWithContentDescription("关闭预览").performClick()
     }
 

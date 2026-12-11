@@ -1,0 +1,22 @@
+[
+  {
+    "check": "V1.1 to V1.2 in-place upgrade preserves all fixture fields with existing cleanup setting",
+    "passed": true
+  },
+  {
+    "check": "500-day-old trash survives consent and entering trash with 30-day grace",
+    "passed": true
+  },
+  {
+    "check": "Storage management links open real destinations",
+    "passed": true
+  },
+  {
+    "check": "Keyboard-visible editor keeps save action accessible",
+    "passed": true
+  },
+  {
+    "check": "1.5x system font: home, editor, and scrollable duration dialog operate",
+    "passed": true
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "version": "1.1.0",
+  "versionCode": 2,
+  "date": "2026-12-11",
+  "instrumentation": [
+    {
+      "device": "emulator-5554",
+      "api": 37,
+      "tests": 30,
+      "passed": 30,
+      "physicalDevice": false
+    },
+    {
+      "device": "emulator-5556",
+      "api": 26,
+      "tests": 30,
+      "passed": 30,
+      "physicalDevice": false
+    }
+  ],
+  "unit": [
+    {
+      "suite": "com.stash.app.MaintenancePolicyTest",
+      "tests": 9,
+      "passed": 9
+    },
+    {
+      "suite": "com.stash.app.TimePolicyTest",
+      "tests": 5,
+      "passed": 5
+    }
+  ],
+  "imageGesture": {
+    "api": 37,
+    "tests": 1,
+    "passed": 1,
+    "physicalDevice": false
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 43
+  },
+  "nativeSmoke": [
+    {
+      "check": "V1.0 to V1.1 in-place upgrade preserves all fixture fields before consent",
+      "passed": true
+    },
+    {
+      "check": "500-day-old trash survives consent and entering trash with 30-day grace",
+      "passed": true
+    },
+    {
+      "check": "Storage management links open real destinations",
+      "passed": true
+    },
+    {
+      "check": "Keyboard-visible editor keeps save action accessible",
+      "passed": true
+    },
+    {
+      "check": "1.5x system font: home, editor, and scrollable duration dialog operate",
+      "passed": true
+    }
+  ],
+  "signingCertificateSha256": "d35f694d35b8067f40f43cf2547d7d094edf7679e39d08501bf277356bb5854b",
+  "apkSha256": "9fe8fea64f2daabfb3ccfc0c2c749665787b229cedee1c61bb728fc1ed335ba6",
+  "apkBytes": 21559360
+}

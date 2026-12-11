@@ -1,7 +1,9 @@
 package com.stash.app.data
 
+const val HALF_HOUR = 1_800_000L
 const val HOUR = 3_600_000L
 const val DAY = 24 * HOUR
+val EXPIRY_OPTIONS = listOf(HALF_HOUR to "30分钟", HOUR to "1小时", 6*HOUR to "6小时", DAY to "1天", 3*DAY to "3天", 7*DAY to "7天", 30*DAY to "30天", -1L to "永久保留")
 enum class ExpiryState { NORMAL, SOON, EXPIRED, FOREVER }
 
 object TimePolicy {

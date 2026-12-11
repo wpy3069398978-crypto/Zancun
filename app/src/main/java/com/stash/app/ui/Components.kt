@@ -1,13 +1,13 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stash.app.ui
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -28,21 +29,24 @@ import com.stash.app.data.*
 import java.text.SimpleDateFormat
 import java.util.*
 
-val SoonColor = Color(0xFFC18A39)
-val ExpiredColor = Color(0xFFC65B58)
-val NormalColor = Color(0xFF56816B)
-val durations = listOf(HOUR to "1小时", 6*HOUR to "6小时", DAY to "1天", 3*DAY to "3天", 7*DAY to "7天", 30*DAY to "30天", -1L to "永久保留")
+val SoonColor: Color @Composable get() = if(LocalGlassDark.current) Color(0xFFE6BC73) else Color(0xFF75500F)
+val ExpiredColor: Color @Composable get() = MaterialTheme.colorScheme.error
+val NormalColor: Color @Composable get() = if(LocalGlassDark.current) Color(0xFFA2DAC0) else Color(0xFF2C5A40)
+val durations = EXPIRY_OPTIONS
 fun durationLabel(value: Long) = durations.firstOrNull { it.first == value }?.second ?: "自定义"
 fun dateLabel(time: Long?) = time?.let { SimpleDateFormat("yyyy年M月d日 HH:mm", Locale.CHINA).format(Date(it)) } ?: "永久保留"
-fun sizeLabel(bytes: Long): String = when { bytes < 1024 -> "${bytes} B"; bytes < 1024*1024 -> "${bytes/1024} KB"; else -> String.format(Locale.CHINA, "%.1f MB", bytes / 1048576.0) }
+fun sizeLabel(bytes: Long): String = when { bytes < 1000 -> "${bytes} B"; bytes < 1_000_000 -> String.format(Locale.CHINA, "%.1f KB", bytes / 1000.0); bytes < 1_000_000_000 -> String.format(Locale.CHINA, "%.1f MB", bytes / 1_000_000.0); else -> String.format(Locale.CHINA, "%.2f GB", bytes / 1_000_000_000.0) }
 fun typeLabel(type: String) = when(type) { ItemType.LINK -> "链接"; ItemType.IMAGE -> "图片"; else -> "文字" }
 fun typeIcon(type: String): ImageVector = when(type) { ItemType.LINK -> Icons.Outlined.Link; ItemType.IMAGE -> Icons.Outlined.Image; else -> Icons.Outlined.Notes }
-fun expiryColor(state: ExpiryState) = when(state) { ExpiryState.EXPIRED -> ExpiredColor; ExpiryState.SOON -> SoonColor; else -> NormalColor }
+@Composable fun expiryColor(state: ExpiryState) = when(state) { ExpiryState.EXPIRED -> ExpiredColor; ExpiryState.SOON -> SoonColor; else -> NormalColor }
 
 @Composable fun AppBar(title: String, back: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
-    TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleMedium) }, navigationIcon = {
-        IconButton(onClick = back) { Icon(Icons.Outlined.ArrowBack, "返回") }
-    }, actions = actions, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassIconButton(onClick = back) { Icon(Icons.Outlined.ArrowBack, "返回") }
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, content = actions)
+    }
 }
 
 @Composable fun EmptyState(title: String, subtitle: String, action: String? = null, onAction: () -> Unit = {}) {
@@ -52,42 +56,33 @@ fun expiryColor(state: ExpiryState) = when(state) { ExpiryState.EXPIRED -> Expir
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        if(action != null) OutlinedButton(onClick = onAction) { Text(action) }
+        if(action != null) GlassOutlineButton(onClick = onAction) { Text(action) }
     }
 }
 
 @Composable fun ExpiryDialog(title: String = "选择有效期", extend: Boolean = false, default: Long? = null, allowCustom: Boolean = true,
     onDismiss: () -> Unit, onSelect: (Long, Long?) -> Unit) {
-    val context = LocalContext.current
-    val options = if(extend) durations.filter { it.first == -1L || it.first >= DAY } else durations
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var custom by remember { mutableStateOf(false) }
+    val options = durations
+    if(custom) GlassCalendar(onDismiss = { custom = false }, onSelect = { onSelect(0, it) })
+    else GlassAlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if(extend) Text("从当前时间与原到期时间中较晚者起算。", style = MaterialTheme.typography.bodyMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                options.forEach { (duration, label) -> OutlinedButton(onClick = { onSelect(duration, null) }, border = BorderStroke(1.dp, if(default == duration) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
+                options.forEach { (duration, label) -> GlassOutlineButton(onClick = { onSelect(duration, null) }, border = BorderStroke(1.dp, if(default == duration) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
                     Text(label + if(default == duration) " · 默认" else "")
                 } }
             }
-            if(allowCustom) TextButton(onClick = { chooseDateTime(context) { onSelect(0, it) } }) { Icon(Icons.Outlined.CalendarMonth, null); Spacer(Modifier.width(8.dp)); Text("自定义日期与时间") }
+            if(allowCustom) GlassTextButton(onClick = { custom = true }) { Icon(Icons.Outlined.CalendarMonth, null); Spacer(Modifier.width(8.dp)); Text("自定义日期与时间") }
         }
-    }, confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } })
-}
-
-fun chooseDateTime(context: Context, selected: (Long) -> Unit) {
-    val now = Calendar.getInstance()
-    DatePickerDialog(context, { _, year, month, day ->
-        TimePickerDialog(context, { _, hour, minute ->
-            val value = Calendar.getInstance().apply { set(year, month, day, hour, minute, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
-            selected(value)
-        }, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), true).show()
-    }, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)).apply { datePicker.minDate = System.currentTimeMillis() }.show()
+    }, confirmButton = { GlassTextButton(onClick = onDismiss) { Text("取消") } })
 }
 
 @Composable fun PermanentDeleteDialog(count: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, icon = { Icon(Icons.Outlined.DeleteForever, null, tint = ExpiredColor) },
+    GlassAlertDialog(onDismissRequest = onDismiss, icon = { Icon(Icons.Outlined.DeleteForever, null, tint = ExpiredColor) },
         title = { Text("永久删除$count 条信息？") }, text = { Text("对应图片也会被删除，此操作无法撤销。") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("永久删除", color = ExpiredColor) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+        confirmButton = { GlassTextButton(onClick = onConfirm) { Text("永久删除", color = ExpiredColor) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text("取消") } })
 }
 
 fun copyContent(context: Context, content: String, vm: StashViewModel) {

@@ -15,7 +15,10 @@ open class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
         if(shared) model.receiveShare(intent)
         else if(savedInstanceState == null) model.requestedItem.value = intent.getStringExtra("itemId")
-        setContent { StashApp(model, this, shared) }
+        val app = application as StashApplication
+        val intro = !app.hasPresentedUi && savedInstanceState == null && !shared
+        app.hasPresentedUi = true
+        setContent { StashApp(model, this, shared, intro) }
     }
     override fun onResume() { super.onResume(); model.refresh() }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if(!shared) model.requestedItem.value = intent.getStringExtra("itemId") }

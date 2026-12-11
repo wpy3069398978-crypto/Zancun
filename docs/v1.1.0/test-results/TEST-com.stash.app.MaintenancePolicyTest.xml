@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.stash.app.MaintenancePolicyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-11T04:58:01.802Z" hostname="YUAN" time="0.047">
+  <properties/>
+  <testcase name="futureTimestampCannotOverflowIntoDeletion" classname="com.stash.app.MaintenancePolicyTest" time="0.008"/>
+  <testcase name="confirmationAndSwitchBothRequired" classname="com.stash.app.MaintenancePolicyTest" time="0.001"/>
+  <testcase name="decimalGigabyteBoundaryAndCooldown" classname="com.stash.app.MaintenancePolicyTest" time="0.001"/>
+  <testcase name="physicalStorageDeduplicatesOverlappingRootsAndClassifiesRealLengths" classname="com.stash.app.MaintenancePolicyTest" time="0.027"/>
+  <testcase name="importedGraceUsesLaterDeadlineAndExactDeletionIdentity" classname="com.stash.app.MaintenancePolicyTest" time="0.001"/>
+  <testcase name="globalGraceOnlyAffectsPreexistingTrash" classname="com.stash.app.MaintenancePolicyTest" time="0.001"/>
+  <testcase name="halfHourLabelsAndExtension" classname="com.stash.app.MaintenancePolicyTest" time="0.003"/>
+  <testcase name="activeArchivedAndMissingDeletedAtNeverEligible" classname="com.stash.app.MaintenancePolicyTest" time="0.001"/>
+  <testcase name="exact365DayBoundary" classname="com.stash.app.MaintenancePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -34,6 +34,17 @@ class StashViewModel(application: Application, private val handle: SavedStateHan
     val busy = MutableStateFlow(false)
     val now = MutableStateFlow(System.currentTimeMillis())
     val homeTab = MutableStateFlow(Storage.ACTIVE)
+    val homePeriod = MutableStateFlow("ALL")
+    val maintenanceReady = MutableStateFlow(false)
+    val maintenance = repository.maintenance.flow.onEach { maintenanceReady.value = true }.catch { readError.value = "清理安全设置暂时无法读取，自动清理已暂停" }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, MaintenanceState())
+    val storage = MutableStateFlow<StorageUsage?>(null)
+    val storageError = MutableStateFlow<String?>(null)
+    val storageChecking = MutableStateFlow(false)
+    val storageAlert = MutableStateFlow(false)
+    private var storageJob: Job? = null
+    private var storageRecheck = false
+    private var lastStorageCheck = 0L
     private val channel = Channel<UiEvent>(Channel.BUFFERED)
     val events = channel.receiveAsFlow()
     val requestedItem = MutableStateFlow<String?>(null)
@@ -42,7 +53,16 @@ class StashViewModel(application: Application, private val handle: SavedStateHan
     private var pendingActions = 0
 
     init {
-        viewModelScope.launch { while(isActive) { now.value = System.currentTimeMillis(); delay(1000) } }
+        // Structural list changes only at expiry/soon boundaries, not on every countdown tick.
+        viewModelScope.launch { items.collectLatest { rows ->
+            now.value = System.currentTimeMillis()
+            while(isActive) {
+            val time = System.currentTimeMillis()
+            val boundary = rows.flatMap { listOfNotNull(it.item.expiresAt, it.item.expiresAt?.minus(DAY)) }.filter { it > time }.minOrNull()
+            delay(minOf(60_000L, boundary?.minus(time) ?: 60_000L).coerceAtLeast(1))
+            val after = System.currentTimeMillis()
+            if((boundary != null && after >= boundary) || kotlin.math.abs(after - time) > 65_000) now.value = after
+        } } }
         restoreEditor()
     }
     private fun restoreEditor() {
@@ -53,8 +73,34 @@ class StashViewModel(application: Application, private val handle: SavedStateHan
     }
     fun retryRead() { readError.value = null; reload.value++; if(editor.value == null) restoreEditor() }
     fun refresh() { now.value = System.currentTimeMillis(); viewModelScope.launch(Dispatchers.IO) {
+        runCatching { repository.autoCleanTrash() }.onFailure { readError.value = "回收站清理暂未完成，将在后续检查重试" }
         runCatching { repository.dao.all().forEach { ReminderScheduler.sync(getApplication(), it.item) } }
-    } }
+    }; checkStorage() }
+    fun checkStorage(force: Boolean = false) {
+        if(storageJob?.isActive == true) { if(force) storageRecheck = true; return }
+        if(!force && android.os.SystemClock.elapsedRealtime() - lastStorageCheck < 15_000 && storage.value != null) return
+        storageJob = viewModelScope.launch {
+            storageChecking.value = true
+            try {
+                val result = repository.storageUsage(); storage.value = result
+                storageError.value = if(result.errors > 0) "部分文件暂时无法统计，当前数值不完整，请重试" else null
+                if(result.errors == 0) {
+                    repository.maintenance.observeStorage(result.total)
+                    storageAlert.value = MaintenancePolicy.storageAlert(result.total, repository.maintenance.snapshot().nextStorageAlert, System.currentTimeMillis())
+                }
+                lastStorageCheck = android.os.SystemClock.elapsedRealtime()
+            } catch(e: CancellationException) { throw e }
+            catch(_: Exception) { storageError.value = "暂时无法统计存储空间，请重试" }
+            finally {
+                storageChecking.value = false; storageJob = null
+                if(storageRecheck) { storageRecheck = false; checkStorage(true) }
+            }
+        }
+    }
+    fun dismissStorage(onDone: () -> Unit = {}) = perform {
+        repository.maintenance.dismissStorage(System.currentTimeMillis()); storageAlert.value = false; onDone()
+    }
+    fun autoCleanup(enabled: Boolean) = perform { repository.setAutoCleanup(enabled); message(if(enabled) "自动清理已开启，已有回收站内容至少再保留30天" else "自动清理已关闭") }
     fun message(text: String) { viewModelScope.launch { channel.send(UiEvent.Message(text)) } }
     private fun perform(block: suspend () -> Unit) {
         pendingActions++
@@ -94,6 +140,7 @@ class StashViewModel(application: Application, private val handle: SavedStateHan
             val current = editor.value ?: return@perform
             val (next, errors) = repository.images(uris, current)
             editor.value = next
+            checkStorage(true)
             if(errors.isNotEmpty()) channel.send(UiEvent.Message("${errors.size}张图片未能添加：${errors.distinct().joinToString("；")}"))
         }
     }
@@ -112,14 +159,18 @@ class StashViewModel(application: Application, private val handle: SavedStateHan
     fun expiry(ids: Collection<String>, duration: Long, custom: Long? = null, restore: Boolean = false) = perform {
         repository.setExpiry(ids, duration, custom, restore); message(if(restore) "已恢复至暂存" else "有效期已更新")
     }
-    fun deleteForever(ids: Collection<String>, onDone: () -> Unit = {}) = perform { repository.permanentlyDelete(ids); message("已永久删除"); onDone() }
+    fun deleteForever(ids: Collection<String>, onDone: () -> Unit = {}) = perform { repository.permanentlyDelete(ids); checkStorage(true); message("已永久删除"); onDone() }
     fun preferences(value: AppPreferences) = perform { repository.preferences.update(value) }
     fun export(uri: Uri) = perform { BackupManager(repository).export(uri); message("备份已导出，请妥善保管") }
     fun import(uri: Uri, settings: Boolean) = perform {
         val result = BackupManager(repository).import(uri, settings)
+        checkStorage(true)
         message("导入完成：新增${result.added}条、草稿${result.drafts}份，跳过${result.skipped}条，冲突另存${result.conflicts}条" + (result.preferenceWarning?.let { "。$it" } ?: ""))
     }
-    fun cleanCache(onDone: () -> Unit) = perform { repository.cleanCache(); message("已清理无用缓存，信息与草稿均已保留"); onDone() }
+    fun cleanCache(onDone: () -> Unit) = perform {
+        val freed = repository.cleanCache(); checkStorage(true)
+        message("已释放${com.stash.app.ui.sizeLabel(freed)}，信息与草稿均已保留"); onDone()
+    }
 
     @Suppress("DEPRECATION")
     fun receiveShare(intent: Intent) {

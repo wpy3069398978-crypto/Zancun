@@ -2,6 +2,7 @@ package com.stash.app.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.*
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -17,8 +18,7 @@ data class AppPreferences(
     val showNotificationTitle: Boolean = false
 )
 
-class PreferencesStore(context: Context) {
-    private val store = context.stashPreferences
+class PreferencesStore(context: Context, private val store: DataStore<Preferences> = context.stashPreferences) {
     private val duration = longPreferencesKey("default_duration")
     private val reminder = booleanPreferencesKey("default_reminder")
     private val theme = stringPreferencesKey("theme")

@@ -23,8 +23,9 @@ class AppWorkflowTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val repo get() = (context.applicationContext as StashApplication).repository
     private val fixtures = mutableListOf<File>()
-    @Before fun clearBefore() { runBlocking(Dispatchers.IO) { repo.database.clearAllTables(); repo.preferences.update(AppPreferences()) }; compose.waitForIdle() }
-    @After fun clearAfter() { runBlocking(Dispatchers.IO) { repo.dao.all().forEach { ReminderScheduler.cancel(context, it.item.id) }; repo.database.clearAllTables(); repo.preferences.update(AppPreferences()) }; fixtures.forEach { it.delete() } }
+    private var fixturesPrepared = false
+    @Before fun clearBefore() { Assume.assumeTrue("Disposable emulator only", android.os.Build.MODEL.contains("sdk", true)); fixturesPrepared = true; runBlocking(Dispatchers.IO) { repo.database.clearAllTables(); repo.preferences.update(AppPreferences()); repo.setAutoCleanup(false) }; compose.waitForIdle() }
+    @After fun clearAfter() { if(!fixturesPrepared) return; runBlocking(Dispatchers.IO) { repo.dao.all().forEach { ReminderScheduler.cancel(context, it.item.id) }; repo.database.clearAllTables(); repo.preferences.update(AppPreferences()) }; fixtures.forEach { it.delete() } }
     @Test fun textLifecycleThroughRealScreens() {
         compose.onNodeWithContentDescription("新建暂存").performClick()
         compose.onNodeWithText("标题（选填）").performTextInput("自动化文字测试")

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.stash.app.ui
 
 import android.content.Intent
@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +39,6 @@ import com.stash.app.data.*
 
 @Composable fun DetailScreen(vm: StashViewModel, id: String, back: () -> Unit) {
     val all by vm.items.collectAsStateWithLifecycle()
-    val now by vm.now.collectAsStateWithLifecycle()
     val prefs by vm.prefs.collectAsStateWithLifecycle()
     val row = all.firstOrNull { it.item.id == id }
     val context = LocalContext.current
@@ -48,16 +48,21 @@ import com.stash.app.data.*
     var delete by remember { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<Int?>(null) }
+    Box(Modifier.fillMaxSize()) {
+    GlassPanel(Modifier.matchParentSize().glassSharedPlate(id), shape = StashDesign.cardShape) {}
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
         AppBar("信息详情", back) {
+            if(row != null && row.item.status != Storage.TRASHED) GlassIconButton(onClick = { vm.edit(id) }) { Icon(Icons.Outlined.Edit, "编辑信息") }
             if(row != null) Box {
-                IconButton(onClick = { more = true }) { Icon(Icons.Outlined.MoreHoriz, "更多操作") }
-                DropdownMenu(more, onDismissRequest = { more = false }) {
+                GlassIconButton(onClick = { more = true }) { Icon(Icons.Outlined.MoreHoriz, "更多操作") }
+                GlassMenu(more, onDismissRequest = { more = false }) {
                     if(row.item.status != Storage.TRASHED) {
-                        DropdownMenuItem(text = { Text("编辑信息") }, onClick = { vm.edit(id); more = false })
-                        DropdownMenuItem(text = { Text(if(row.item.isPinned) "取消置顶" else "置顶") }, onClick = { vm.change(listOf(id), "pin"); more = false })
+                        GlassMenuItem(text = { Text("编辑信息") }, onClick = { vm.edit(id); more = false })
+                        GlassMenuItem(text = { Text(if(row.item.isPinned) "取消置顶" else "置顶") }, onClick = { vm.change(listOf(id), "pin"); more = false })
                     }
-                    DropdownMenuItem(text = { Text("分享内容") }, onClick = { shareContent(context, row, vm); more = false })
+                    GlassMenuItem(text = { Text("分享内容") }, onClick = { shareContent(context, row, vm); more = false })
+                    if(row.item.status == Storage.ACTIVE) GlassMenuItem(text = { Text("归档") }, onClick = { vm.change(listOf(id), "archive"); more = false })
+                    if(row.item.status != Storage.TRASHED) GlassMenuItem(text = { Text("移至回收站", color = ExpiredColor) }, onClick = { vm.change(listOf(id), "trash"); more = false })
                 }
             }
         }
@@ -73,14 +78,14 @@ import com.stash.app.data.*
                     Text("创建于 ${dateLabel(item.createdAt)}\n修改于 ${dateLabel(item.updatedAt)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
                 }
                 if(item.content.isNotBlank()) item {
-                    Surface(shape = RoundedCornerShape(16.dp)) { SelectionContainer { Text(item.content, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(20.dp)) } }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        OutlinedButton(onClick = { copyContent(context, item.content, vm) }) { Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("复制内容") }
-                        TextButton(onClick = { enlarged = true }) { Icon(Icons.Outlined.ZoomIn, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("放大查看") }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                        GlassOutlineButton(onClick = { copyContent(context, item.content, vm) }) { Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("复制内容") }
+                        GlassTextButton(onClick = { enlarged = true }) { Icon(Icons.Outlined.ZoomIn, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("放大查看") }
                     }
+                    GlassPanel(shape = StashDesign.cardShape) { SelectionContainer { Text(item.content, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.fillMaxWidth().padding(20.dp)) } }
                 }
                 if(item.type == ItemType.LINK) item {
-                    Button(onClick = {
+                    GlassButton(onClick = {
                         val link = LinkParser.links(item.content).singleOrNull()
                         if(link == null) vm.message("没有可打开的有效网页链接")
                         else try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } catch(_: Exception) { vm.message("未找到可打开此链接的浏览器") }
@@ -88,7 +93,7 @@ import com.stash.app.data.*
                 }
                 images.forEachIndexed { index, image -> item(key = image.id) {
                     var failed by remember(image.localPath) { mutableStateOf(false) }
-                    Surface(shape = RoundedCornerShape(16.dp), onClick = { preview = index }) {
+                    GlassPanel(shape = StashDesign.cardShape, onClick = { preview = index }) {
                         Column {
                             AsyncImage(model = vm.repository.files.file(image.localPath), contentDescription = "图片${index+1}，点击全屏预览", modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 320.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit, onError = { failed = true })
                             if(failed) Text("图片不存在或无法预览，可尝试从备份恢复。", Modifier.padding(16.dp), color = ExpiredColor)
@@ -97,38 +102,43 @@ import com.stash.app.data.*
                     }
                 } }
                 item {
-                    Surface(shape = RoundedCornerShape(16.dp)) {
+                    GlassPanel(shape = StashDesign.cardShape) {
                         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(when(item.status) { Storage.ARCHIVED -> "已归档"; Storage.TRASHED -> "已在回收站"; else -> TimePolicy.remaining(item.expiresAt, now) }, color = if(item.status == Storage.ACTIVE) expiryColor(TimePolicy.state(item.expiresAt, now)) else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                            when(item.status) {
+                                Storage.ACTIVE -> ExpiryLabel(item, prominent = true)
+                                Storage.TRASHED -> { Text("已在回收站", fontWeight = FontWeight.SemiBold); TrashRetentionLabel(item, vm) }
+                                else -> Text("已归档", fontWeight = FontWeight.SemiBold)
+                            }
                             Text("到期时间：${dateLabel(item.expiresAt)}", style = MaterialTheme.typography.bodyMedium)
                             Text("到期提醒：" + when { item.status != Storage.ACTIVE -> "已停止"; item.expiresAt == null -> "无需提醒"; !item.isReminderEnabled -> "未开启"; !ReminderScheduler.permitted(context) -> "已开启，但系统通知未允许"; item.notifiedAt != null -> "本次到期已处理"; else -> "已开启，可能受系统省电影响而延迟" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if(item.status == Storage.ACTIVE) TextButton(onClick = { extend = true }) { Text("延长有效期") }
+                            if(item.status == Storage.ACTIVE) GlassTextButton(onClick = { extend = true }) { Text("延长有效期") }
                         }
                     }
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = { shareContent(context, row, vm) }, modifier = Modifier.fillMaxWidth()) { Text("系统分享") }
+                        GlassOutlineButton(onClick = { shareContent(context, row, vm) }, modifier = Modifier.fillMaxWidth()) { Text("系统分享") }
                         when(item.status) {
-                            Storage.ACTIVE -> OutlinedButton(onClick = { vm.change(listOf(id), "archive") }, modifier = Modifier.fillMaxWidth()) { Text("归档") }
-                            Storage.ARCHIVED -> OutlinedButton(onClick = { restore = true }, modifier = Modifier.fillMaxWidth()) { Text("恢复至暂存") }
-                            Storage.TRASHED -> OutlinedButton(onClick = { vm.change(listOf(id), "restore") }, modifier = Modifier.fillMaxWidth()) { Text("恢复到删除前的位置") }
+                            Storage.ACTIVE -> GlassOutlineButton(onClick = { vm.change(listOf(id), "archive") }, modifier = Modifier.fillMaxWidth()) { Text("归档") }
+                            Storage.ARCHIVED -> GlassOutlineButton(onClick = { restore = true }, modifier = Modifier.fillMaxWidth()) { Text("恢复至暂存") }
+                            Storage.TRASHED -> GlassOutlineButton(onClick = { vm.change(listOf(id), "restore") }, modifier = Modifier.fillMaxWidth()) { Text("恢复到删除前的位置") }
                         }
-                        if(item.status == Storage.TRASHED) TextButton(onClick = { delete = true }, modifier = Modifier.fillMaxWidth()) { Text("永久删除", color = ExpiredColor) }
-                        else TextButton(onClick = { vm.change(listOf(id), "trash") }, modifier = Modifier.fillMaxWidth()) { Text("移至回收站", color = ExpiredColor) }
+                        if(item.status == Storage.TRASHED) GlassTextButton(onClick = { delete = true }, modifier = Modifier.fillMaxWidth()) { Text("永久删除", color = ExpiredColor) }
+                        else GlassTextButton(onClick = { vm.change(listOf(id), "trash") }, modifier = Modifier.fillMaxWidth()) { Text("移至回收站", color = ExpiredColor) }
                     }
                 }
             }
         }
     }
+    }
     if(extend) ExpiryDialog("延长有效期", extend = true, onDismiss = { extend = false }) { d, c -> vm.expiry(listOf(id), d, c); extend = false }
     if(restore) ExpiryDialog("恢复至暂存", default = prefs.defaultDuration, onDismiss = { restore = false }) { d, c -> vm.expiry(listOf(id), d, c, true); restore = false }
     if(delete) PermanentDeleteDialog(1, { delete = false }) { vm.deleteForever(listOf(id), back); delete = false }
     if(enlarged && row != null) Dialog(onDismissRequest = { enlarged = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxWidth().padding(20.dp), shape = RoundedCornerShape(24.dp)) {
+        GlassPanel(Modifier.fillMaxWidth().padding(20.dp), shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.padding(24.dp)) {
                 LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 500.dp)) { item { SelectionContainer { Text(row.item.content, fontSize = 30.sp, lineHeight = 44.sp) } } }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { copyContent(context, row.item.content, vm) }) { Text("复制") }; TextButton(onClick = { enlarged = false }) { Text("关闭") } }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { GlassTextButton(onClick = { copyContent(context, row.item.content, vm) }) { Text("复制") }; GlassTextButton(onClick = { enlarged = false }) { Text("关闭") } }
             }
         }
     }
@@ -136,23 +146,47 @@ import com.stash.app.data.*
 }
 
 @Composable fun ImagePreview(images: List<Attachment>, initial: Int, vm: StashViewModel, close: () -> Unit) {
-    val pager = rememberPagerState(initialPage = initial, pageCount = { images.size })
+    val pager = rememberPagerState(initialPage = initial.coerceIn(0, images.lastIndex), pageCount = { images.size })
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var reset by remember { mutableIntStateOf(0) }
+    LaunchedEffect(pager.currentPage) { zoom = 1f; reset++ }
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
-                var scale by remember { mutableFloatStateOf(1f) }; var offset by remember { mutableStateOf(Offset.Zero) }
-                val transform = rememberTransformableState { zoom, pan, _ -> scale = (scale * zoom).coerceIn(1f, 5f); offset = if(scale == 1f) Offset.Zero else offset + pan }
+        CompositionLocalProvider(LocalGlassDark provides true) {
+        GlassScene(rememberGlassScene(), false) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+            val density = LocalDensity.current
+            val width = with(density) { maxWidth.toPx() }; val height = with(density) { maxHeight.toPx() }
+            HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = zoom == 1f) { index ->
+                var scale by remember(reset, zoom) { mutableFloatStateOf(zoom) }
+                var offset by remember(reset) { mutableStateOf(Offset.Zero) }
+                LaunchedEffect(scale, width, height) { offset = Offset(
+                    offset.x.coerceIn(-width * (scale - 1) / 2, width * (scale - 1) / 2),
+                    offset.y.coerceIn(-height * (scale - 1) / 2, height * (scale - 1) / 2)) }
+                val transform = rememberTransformableState { factor, pan, _ ->
+                    scale = (scale * factor).coerceIn(1f, 5f)
+                    offset = if(scale == 1f) Offset.Zero else Offset(
+                        (offset.x + pan.x).coerceIn(-width * (scale - 1) / 2, width * (scale - 1) / 2),
+                        (offset.y + pan.y).coerceIn(-height * (scale - 1) / 2, height * (scale - 1) / 2))
+                    zoom = scale
+                }
                 var failed by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     AsyncImage(model = vm.repository.files.file(images[index].localPath), contentDescription = "全屏图片${index+1}，可双指缩放", modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y).transformable(transform), contentScale = androidx.compose.ui.layout.ContentScale.Fit, onError = { failed = true })
                     if(failed) Text("图片不存在或无法预览", color = Color.White)
                 }
             }
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassPortal(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(70.dp + WindowInsets.statusBars.asPaddingValues().calculateTopPadding())) {
+            GlassPanel(Modifier.fillMaxSize(), strong = true) {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${pager.currentPage+1} / ${images.size}", color = Color.White, modifier = Modifier.weight(1f))
-                IconButton(onClick = close) { Icon(Icons.Outlined.Close, "关闭预览", tint = Color.White) }
+                GlassIconButton(onClick = { zoom = (zoom - .5f).coerceAtLeast(1f) }) { Icon(Icons.Outlined.ZoomOut, "缩小图片", tint = Color.White) }
+                GlassIconButton(onClick = { zoom = (zoom + .5f).coerceAtMost(5f) }) { Icon(Icons.Outlined.ZoomIn, "放大图片", tint = Color.White) }
+                GlassIconButton(onClick = { zoom = 1f; reset++ }) { Icon(Icons.Outlined.CenterFocusStrong, "复位图片", tint = Color.White) }
+                GlassIconButton(onClick = close) { Icon(Icons.Outlined.Close, "关闭预览", tint = Color.White) }
             }
-            Text("双指缩放 · 左右切换图片", color = Color.LightGray, modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp))
+            } }
+            Text("双指缩放 · 原始大小时可左右切换", color = Color.White, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .72f)).navigationBarsPadding().padding(20.dp))
         }
     }
+    } }
 }
