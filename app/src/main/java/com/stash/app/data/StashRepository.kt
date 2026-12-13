@@ -1,5 +1,8 @@
 package com.stash.app.data
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
@@ -51,39 +54,43 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
     suspend fun beginEdit(id: String, prefs: AppPreferences): EditorDraft = withContext(Dispatchers.IO) {
         val existing = dao.drafts().map { EditorDraft.fromJson(JSONObject(it.json)) }.firstOrNull { it.editingItemId == id }
         existing ?: run {
-            val row = dao.find(id) ?: throw UserError("这条信息已不存在")
+            val row = dao.find(id) ?: throw UserError(tr(R.string.this_item_no_longer_exists_50c8b7))
             val item = row.item
-            if (item.status == Storage.TRASHED) throw UserError("请先恢复这条信息")
+            if (item.status == Storage.TRASHED) throw UserError(tr(R.string.restore_this_item_first_a316b2))
             EditorDraft(editingItemId = id, originalUpdatedAt = item.updatedAt, title = item.title, content = item.content,
                 type = item.type, duration = if (item.expiresAt == null) -1 else prefs.defaultDuration,
                 customExpiresAt = item.expiresAt, reminder = item.isReminderEnabled,
                 images = row.attachments.sortedBy { it.position }.map { DraftImage(it.localPath, it.mimeType, it.size) }, expiresUnchanged = true)
         }
     }
-    suspend fun save(draft: EditorDraft): String = withContext(Dispatchers.IO) { mutex.withLock {
-        if (draft.id in finishedDrafts) throw UserError("此草稿已保存或放弃")
+    suspend fun save(draft: EditorDraft, reviewed: List<ExtractedField>? = null, appendedTo: String? = null,
+        formatFieldTitle: ((ExtractedField) -> String)? = null): String = withContext(Dispatchers.IO) { mutex.withLock {
+        if (draft.id in finishedDrafts) throw UserError(tr(R.string.this_draft_has_already_been_saved_or_discarded_d560f6))
         val now = System.currentTimeMillis()
         val content = draft.content.trim()
-        if (draft.partialFailure) throw UserError("请先确认未能读取的图片")
+        if (draft.partialFailure) throw UserError(tr(R.string.review_the_images_that_could_not_be_added_first_6de843))
         if (draft.type == ItemType.IMAGE) {
-            if (draft.images.isEmpty()) throw UserError("请至少添加一张图片")
-            if (draft.images.size > FileStore.MAX_IMAGES || draft.images.any { it.size > FileStore.MAX_IMAGE_BYTES } || draft.images.sumOf { it.size } > FileStore.MAX_ITEM_BYTES) throw UserError("图片超过容量限制")
-            draft.images.forEach { if (!files.file(it.path).isFile) throw UserError("图片文件不存在，请重新添加") }
-        } else if (content.isBlank()) throw UserError("请填写正文内容")
-        if (draft.type == ItemType.LINK && LinkParser.links(content).size != 1) throw UserError("链接类型需包含一个有效的 HTTP 或 HTTPS 网址")
-        val old = draft.editingItemId?.let { dao.find(it)?.item }
+            if (draft.images.isEmpty()) throw UserError(tr(R.string.add_at_least_one_image_1c90c6))
+            if (draft.images.size > FileStore.MAX_IMAGES || draft.images.any { it.size > FileStore.MAX_IMAGE_BYTES } || draft.images.sumOf { it.size } > FileStore.MAX_ITEM_BYTES) throw UserError(tr(R.string.the_images_exceed_the_size_limit_67f4f7))
+            draft.images.forEach { if (!files.file(it.path).isFile) throw UserError(tr(R.string.an_image_file_is_missing_add_it_again_178f2e)) }
+        } else if (content.isBlank()) throw UserError(tr(R.string.enter_some_content_3bf2ff))
+        if (draft.type == ItemType.LINK && LinkParser.links(content).size != 1) throw UserError(tr(R.string.a_link_item_must_contain_one_valid_http_or_https_url_56e4a8))
+        val oldRow = draft.editingItemId?.let { dao.find(it) }
+        val old = oldRow?.item
         // A stale editing draft becomes a new item, preserving both versions.
         val updateOriginal = old != null && old.updatedAt == draft.originalUpdatedAt && old.status != Storage.TRASHED
         val expiry = when {
             draft.expiresUnchanged && updateOriginal -> old!!.expiresAt
             draft.duration == -1L -> null
-            draft.customExpiresAt != null -> draft.customExpiresAt.also { if (it <= now) throw UserError("请选择未来的到期时间") }
+            draft.customExpiresAt != null -> draft.customExpiresAt.also { if (it <= now) throw UserError(tr(R.string.choose_an_expiry_time_in_the_future_e51181)) }
             draft.duration > 0 -> Math.addExact(now, draft.duration)
-            else -> throw UserError("请选择有效期")
+            else -> throw UserError(tr(R.string.choose_an_expiry_period_e5053f))
         }
         val id = if (updateOriginal) old!!.id else UUID.randomUUID().toString()
         val title = draft.title.trim().ifBlank {
-            content.lineSequence().firstOrNull { it.isNotBlank() }?.take(60) ?: "暂存图片"
+            reviewed?.firstOrNull()?.let { formatFieldTitle?.invoke(it) }
+                ?: content.lineSequence().firstOrNull { it.isNotBlank() }?.take(60)
+                ?: tr(R.string.saved_images_53c2d5)
         }
         val item = StashItem(id, title, content, draft.type, if (updateOriginal) old!!.createdAt else now,
             if(updateOriginal) maxOf(now, old!!.updatedAt + 1) else now, expiry,
@@ -93,12 +100,56 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
         val attachments = if (draft.type == ItemType.IMAGE) draft.images.mapIndexed { index, image ->
             Attachment(UUID.randomUUID().toString(), id, image.path, image.mime, image.size, index, now)
         } else emptyList()
-        database.withTransaction { dao.put(item); dao.clearAttachments(id); dao.putAttachments(attachments); dao.deleteDraft(draft.id) }
+        database.withTransaction {
+            dao.put(item)
+            dao.clearAttachments(id)
+            dao.putAttachments(attachments)
+            when {
+                reviewed != null -> {
+                    val preserved = when {
+                        appendedTo == null -> emptyList()
+                        oldRow != null && old?.content == appendedTo.trim() && dao.hasReview(old.id) ->
+                            oldRow.extractedFields.sortedBy { it.position }.map { field ->
+                                if (updateOriginal) field else field.copy(id = UUID.randomUUID().toString(), itemId = id)
+                            }
+                        else -> SmartExtract.extract(appendedTo).map { storedField(id, it, now, false) }
+                    }
+                    val combined = (reviewed.map { storedField(id, it, now, true) } + preserved)
+                        .distinctBy { it.value }.sortedBy { it.type.ordinal }.take(SmartExtract.MAX_FIELDS)
+                    writeFieldReview(id, combined)
+                }
+                !updateOriginal || old!!.content != content ->
+                    writeFieldReview(id, SmartExtract.extract(content).map { storedField(id, it, now, false) })
+            }
+            dao.deleteDraft(draft.id)
+        }
         finishedDrafts.add(draft.id)
         ReminderScheduler.sync(context, item)
         cleanOrphansLocked(false)
         id
     } }
+
+    suspend fun extractSavedFields(id: String, retry: Boolean = false): Boolean = withContext(Dispatchers.IO) { mutex.withLock {
+        val row = dao.find(id) ?: return@withLock false
+        if (!retry && dao.hasReview(id)) return@withLock row.extractedFields.isNotEmpty()
+        if (row.extractedFields.isNotEmpty()) return@withLock true
+        val fields = SmartExtract.extract(row.item.content)
+        database.withTransaction {
+            writeFieldReview(id, fields.map { storedField(id, it, System.currentTimeMillis(), false) })
+        }
+        fields.isNotEmpty()
+    } }
+
+    // Caller holds the repository mutex and a Room transaction.
+    internal suspend fun writeFieldReview(id: String, fields: List<StoredField>) {
+        dao.clearFields(id)
+        dao.putFields(fields.mapIndexed { position, field -> field.copy(position = position) })
+        dao.putReview(ExtractionReview(id))
+    }
+
+    private fun storedField(id: String, field: ExtractedField, now: Long, fromImage: Boolean) =
+        StoredField(UUID.randomUUID().toString(), id, field.type, field.label, field.value,
+            field.confidence, 0, now, field.sourceText, fromImage)
 
     suspend fun change(ids: Collection<String>, operation: String): List<StashItem> = withContext(Dispatchers.IO) { mutex.withLock {
         val before = mutableListOf<StashItem>(); val changed = mutableListOf<StashItem>(); val now = System.currentTimeMillis()
@@ -129,7 +180,7 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
     } }
     suspend fun setExpiry(ids: Collection<String>, duration: Long, custom: Long? = null, restore: Boolean = false) = withContext(Dispatchers.IO) { mutex.withLock {
         val now = System.currentTimeMillis(); val changed = mutableListOf<StashItem>()
-        if(custom != null && custom <= now) throw UserError("请选择未来的到期时间")
+        if(custom != null && custom <= now) throw UserError(tr(R.string.choose_an_expiry_time_in_the_future_e51181))
         database.withTransaction { ids.forEach { id ->
             val old = dao.find(id)?.item ?: return@forEach
             if(old.status == Storage.TRASHED || (restore && old.status != Storage.ARCHIVED)) return@forEach
@@ -177,7 +228,7 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
         var freed = 0L
         files.root.listFiles()?.forEach { if(it.isFile && "images/${it.name}" !in referenced && (immediate || it.lastModified() < cutoff)) {
             val size = it.length()
-            if(it.delete()) freed += size else throw java.io.IOException("无法清理未引用文件")
+            if(it.delete()) freed += size else throw java.io.IOException(tr(R.string.cannot_clean_up_unreferenced_files_70a55e))
         } }
         return freed
     }
@@ -188,9 +239,9 @@ class StashRepository(val context: Context, val database: StashDatabase, val pre
 }
 
 fun friendlyError(e: Throwable): String = when(e) {
-    is UserError -> e.message ?: "操作失败，请重试"
-    is SecurityException -> "读取权限已失效，请重新选择文件"
-    is java.io.FileNotFoundException -> "文件不存在或已无法读取"
-    is java.io.IOException -> "读写失败，请检查可用空间后重试"
-    else -> "操作失败，请重试；原有内容已保留"
+    is UserError -> e.message ?: tr(R.string.something_went_wrong_try_again_51d3cb)
+    is SecurityException -> tr(R.string.file_access_has_expired_select_the_file_again_09453e)
+    is java.io.FileNotFoundException -> tr(R.string.the_file_is_missing_or_can_no_longer_be_read_02816d)
+    is java.io.IOException -> tr(R.string.cannot_read_or_write_the_file_check_available_storag_59360e)
+    else -> tr(R.string.something_went_wrong_try_again_your_existing_content_6f3b53)
 }

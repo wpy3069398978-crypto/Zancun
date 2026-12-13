@@ -44,6 +44,7 @@ class GlassRenderingTest {
         var phase by mutableFloatStateOf(0f)
         var filter by mutableStateOf(true)
         var refract by mutableStateOf(false)
+        val expectedInk = Color(0xFF172A39)
         compose.setContent {
             StashTheme("light") {
                 CompositionLocalProvider(LocalGlassFilter provides filter, LocalGlassRefraction provides refract) {
@@ -55,7 +56,7 @@ class GlassRenderingTest {
                                 }
                             }
                             GlassPortal(Modifier.align(Alignment.Center).size(230.dp,150.dp)) {
-                                GlassPanel(Modifier.fillMaxSize().testTag("test-lens")) { Text("清晰文字 TEXT", style = MaterialTheme.typography.titleMedium) }
+                                GlassPanel(Modifier.fillMaxSize().testTag("test-lens")) { Text("清晰文字 TEXT", style = MaterialTheme.typography.titleMedium, color = expectedInk) }
                             }
                         }
                     }
@@ -78,7 +79,7 @@ class GlassRenderingTest {
             var count = 0
             for(y in map.height/3 until map.height*2/3) for(x in map.width/6 until map.width*5/6) {
                 val c = map[x,y]
-                if(abs(c.red - 24/255f) < .01f && abs(c.green - 59/255f) < .01f && abs(c.blue - 72/255f) < .01f) count++
+                if(abs(c.red - expectedInk.red) < .01f && abs(c.green - expectedInk.green) < .01f && abs(c.blue - expectedInk.blue) < .01f) count++
             }
             return count
         }

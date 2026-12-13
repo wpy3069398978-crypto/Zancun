@@ -1,5 +1,8 @@
 package com.stash.app.data
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.net.Uri
 import androidx.room.withTransaction
 import com.stash.app.ReminderScheduler
@@ -21,26 +24,31 @@ data class ImportResult(val added: Int, val skipped: Int, val conflicts: Int, va
 class BackupManager(private val repo: StashRepository) {
     suspend fun export(uri: Uri) = withContext(Dispatchers.IO) { repo.mutex.withLock {
         val rows = repo.dao.all()
+        val reviewedIds = repo.dao.reviewedItemIds().toSet()
         val drafts = repo.dao.drafts().map { EditorDraft.fromJson(JSONObject(it.json)) }
         val paths = (rows.flatMap { it.attachments.map { a -> a.localPath } } + drafts.flatMap { it.images.map { a -> a.path } }).distinct()
         val assets = JSONArray()
         paths.forEach { path ->
             val file = repo.files.file(path)
-            if(!file.isFile) throw UserError("有图片文件缺失，备份未完成，请先检查对应信息")
+            if(!file.isFile) throw UserError(tr(R.string.some_image_files_are_missing_check_the_affected_item_6e6c9e))
             assets.put(JSONObject().apply { put("path", path); put("size", file.length()); put("sha256", repo.files.sha256(file)) })
         }
         val manifest = JSONObject().apply {
             put("format", "stash-backup"); put("version", 1); put("exportedAt", System.currentTimeMillis())
-            put("items", JSONArray().apply { rows.forEach { put(rowJson(it)) } })
+            put("items", JSONArray().apply { rows.forEach { row ->
+                put(rowJson(row).apply {
+                    if (row.item.id in reviewedIds) put("extractedFields", fieldsJson(row.extractedFields))
+                })
+            } })
             put("drafts", JSONArray().apply { drafts.forEach { put(it.toJson()) } })
             put("assets", assets); put("preferences", preferencesJson(repo.preferences.flow.first()))
         }
         val manifestBytes = manifest.toString(2).toByteArray(Charsets.UTF_8)
-        if(manifestBytes.size > 32L * 1024 * 1024 || paths.size >= 100_000) throw UserError("备份记录索引超过安全限制，请先减少内容后重试")
+        if(manifestBytes.size > 32L * 1024 * 1024 || paths.size >= 100_000) throw UserError(tr(R.string.the_backup_index_exceeds_the_safety_limit_reduce_its_91a3ed))
         repo.context.contentResolver.openOutputStream(uri, "wt")?.use { output -> ZipOutputStream(output).use { zip ->
             zip.putNextEntry(ZipEntry("manifest.json")); zip.write(manifestBytes); zip.closeEntry()
             paths.forEach { path -> zip.putNextEntry(ZipEntry(path)); repo.files.file(path).inputStream().use { it.copyTo(zip) }; zip.closeEntry() }
-        } } ?: throw UserError("无法写入所选位置")
+        } } ?: throw UserError(tr(R.string.cannot_write_to_the_selected_location_a1dc37))
     } }
 
     suspend fun import(uri: Uri, restorePreferences: Boolean): ImportResult = withContext(Dispatchers.IO) { repo.mutex.withLock {
@@ -56,42 +64,47 @@ class BackupManager(private val repo: StashRepository) {
                 while(true) {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
-                    if(entry.isDirectory) { if(name != "images/") throw UserError("备份包含无效目录"); continue }
-                    if(name != "manifest.json" && !Regex("images/[a-zA-Z0-9._-]{1,100}").matches(name)) throw UserError("备份包含不安全的文件路径")
-                    if(!names.add(name) || names.size > 100_000) throw UserError("备份文件重复或数量过多")
+                    if(entry.isDirectory) { if(name != "images/") throw UserError(tr(R.string.the_backup_contains_an_invalid_directory_e6151b)); continue }
+                    if(name != "manifest.json" && !Regex("images/[a-zA-Z0-9._-]{1,100}").matches(name)) throw UserError(tr(R.string.the_backup_contains_an_unsafe_file_path_987645))
+                    if(!names.add(name) || names.size > 100_000) throw UserError(tr(R.string.the_backup_contains_duplicate_files_or_too_many_entr_64c148))
                     val file = File(stage, name); file.parentFile!!.mkdirs()
                     file.outputStream().use { out ->
                         val buffer = ByteArray(32768); var size = 0L
                         while(true) {
                             val count = zip.read(buffer); if(count < 0) break
                             size += count; total += count
-                            if(total > extractionBudget) throw UserError("可用空间不足以安全解压并保存此备份，请先释放空间")
-                            if(size > if(name == "manifest.json") 32L * 1024 * 1024 else FileStore.MAX_IMAGE_BYTES) throw UserError("备份单个文件超过安全限制")
-                            if(stage.usableSpace < 5L * 1024 * 1024) throw UserError("可用空间不足，无法安全导入")
+                            if(total > extractionBudget) throw UserError(tr(R.string.not_enough_space_to_safely_extract_and_save_this_bac_06b637))
+                            if(size > if(name == "manifest.json") 32L * 1024 * 1024 else FileStore.MAX_IMAGE_BYTES) throw UserError(tr(R.string.a_file_in_the_backup_exceeds_the_safety_limit_d4fbd8))
+                            if(stage.usableSpace < 5L * 1024 * 1024) throw UserError(tr(R.string.not_enough_space_to_safely_import_this_backup_b43145))
                             out.write(buffer, 0, count)
                         }
                     }
                 }
-            } } ?: throw UserError("无法读取备份文件")
+            } } ?: throw UserError(tr(R.string.cannot_read_the_backup_file_702c1b))
             val manifestFile = File(stage, "manifest.json")
-            if(!manifestFile.isFile) throw UserError("这不是暂存备份文件")
-            val manifest = try { JSONObject(manifestFile.readText()) } catch(_: Exception) { throw UserError("备份说明文件损坏") }
-            if(manifest.optString("format") != "stash-backup" || manifest.optInt("version") != 1) throw UserError("不支持此备份格式或版本")
+            if(!manifestFile.isFile) throw UserError(tr(R.string.this_is_not_a_stash_backup_ff97f6))
+            val manifest = try { JSONObject(manifestFile.readText()) } catch(_: Exception) { throw UserError(tr(R.string.the_backup_manifest_is_damaged_a1fc58)) }
+            if(manifest.optString("format") != "stash-backup" || manifest.optInt("version") != 1) throw UserError(tr(R.string.this_backup_format_or_version_is_not_supported_e207f0))
             val assets = manifest.getJSONArray("assets").objects().associateBy { it.getString("path") }
-            if(assets.size != manifest.getJSONArray("assets").length()) throw UserError("备份资源存在重复")
+            if(assets.size != manifest.getJSONArray("assets").length()) throw UserError(tr(R.string.the_backup_contains_duplicate_resources_eeaaad))
             assets.forEach { (path, info) ->
-                if(!Regex("images/[a-zA-Z0-9._-]{1,100}").matches(path)) throw UserError("备份图片路径无效")
+                if(!Regex("images/[a-zA-Z0-9._-]{1,100}").matches(path)) throw UserError(tr(R.string.an_image_path_in_the_backup_is_invalid_b99e96))
                 val file = File(stage, path)
-                if(!file.isFile || file.length() != info.getLong("size") || repo.files.sha256(file) != info.getString("sha256")) throw UserError("备份图片缺失或校验失败")
+                if(!file.isFile || file.length() != info.getLong("size") || repo.files.sha256(file) != info.getString("sha256")) throw UserError(tr(R.string.a_backup_image_is_missing_or_failed_verification_fc1d9a))
                 repo.files.validateImage(file)
             }
-            val imported = manifest.getJSONArray("items").objects().map { parseRow(it) }
+            val records = manifest.getJSONArray("items").objects()
+            val imported = records.map { parseRow(it) }
             val drafts = manifest.getJSONArray("drafts").objects().map { EditorDraft.fromJson(it) }
-            if(imported.map { it.item.id }.distinct().size != imported.size || drafts.map { it.id }.distinct().size != drafts.size) throw UserError("备份记录标识重复")
+            if(imported.map { it.item.id }.distinct().size != imported.size || drafts.map { it.id }.distinct().size != drafts.size) throw UserError(tr(R.string.the_backup_contains_duplicate_item_ids_67574c))
+            val fieldReviews = records.zip(imported).mapNotNull { (json, row) ->
+                if (!json.has("extractedFields")) null
+                else row.item.id to parseFields(json.getJSONArray("extractedFields"), row.item.id)
+            }
             imported.forEach { validateRow(it, assets) }
             drafts.forEach { draft ->
                 validateType(draft.type)
-                if(draft.duration != -1L && draft.duration !in 1..(36500L * DAY)) throw UserError("草稿有效期无效")
+                if(draft.duration != -1L && draft.duration !in 1..(36500L * DAY)) throw UserError(tr(R.string.a_draft_has_an_invalid_expiry_setting_738233))
                 validateImages(draft.images, assets)
             }
             val restoredPrefs = parsePreferences(manifest.getJSONObject("preferences"))
@@ -99,14 +112,14 @@ class BackupManager(private val repo: StashRepository) {
             val fingerprints = mutableMapOf<String, String>()
             fun localHash(path: String): String {
                 val file = repo.files.file(path)
-                return if(file.isFile) repo.files.sha256(file) else "missing:$path"
+                return if(file.isFile) repo.files.sha256(file) else "missing:${path}"
             }
             existing.forEach { fingerprints[fingerprint(it, ::localHash)] = it.item.id }
             val usedIds = existing.map { it.item.id }.toMutableSet()
             val idMap = mutableMapOf<String, String>(); var skipped = 0; var conflicts = 0
             val additions = mutableListOf<ItemWithAttachments>()
             imported.forEach { row ->
-                val fp = fingerprint(row) { path -> assets[path]?.getString("sha256") ?: throw UserError("图片索引缺失") }
+                val fp = fingerprint(row) { path -> assets[path]?.getString("sha256") ?: throw UserError(tr(R.string.an_image_index_is_missing_79018e)) }
                 val duplicate = fingerprints[fp]
                 if(duplicate != null) { skipped++; idMap[row.item.id] = duplicate }
                 else {
@@ -121,7 +134,7 @@ class BackupManager(private val repo: StashRepository) {
             val pathMap = mutableMapOf<String, String>()
             fun copyAsset(path: String): String = pathMap.getOrPut(path) {
                 val extension = path.substringAfterLast('.', "img").take(8)
-                val newPath = "images/${UUID.randomUUID()}.$extension"
+                val newPath = "images/${UUID.randomUUID()}.${extension}"
                 repo.files.root.mkdirs()
                 val target = repo.files.file(newPath); createdFiles.add(target)
                 File(stage, path).copyTo(target); newPath
@@ -134,7 +147,7 @@ class BackupManager(private val repo: StashRepository) {
             val mappedDrafts = mutableListOf<EditorDraft>()
             drafts.forEach { draft ->
                 val mapped = draft.copy(editingItemId = draft.editingItemId?.let { idMap[it] ?: it })
-                val fp = draftFingerprint(mapped) { path -> assets[path]?.getString("sha256") ?: throw UserError("草稿图片缺失") }
+                val fp = draftFingerprint(mapped) { path -> assets[path]?.getString("sha256") ?: throw UserError(tr(R.string.a_draft_image_is_missing_c93768)) }
                 if(!draftFingerprints.add(fp)) { skipped++; return@forEach }
                 val id = if(draft.id in draftIds) UUID.randomUUID().toString() else draft.id
                 draftIds.add(id)
@@ -145,37 +158,46 @@ class BackupManager(private val repo: StashRepository) {
             repo.maintenance.protectImported(mappedRows.map { it.item }, System.currentTimeMillis())
             repo.database.withTransaction {
                 mappedRows.forEach { repo.dao.put(it.item); repo.dao.putAttachments(it.attachments) }
+                fieldReviews.forEach { (originalId, fields) ->
+                    val mappedId = idMap.getValue(originalId)
+                    // Preserve local edits and intentional removals on a duplicate.
+                    if (!repo.dao.hasReview(mappedId)) {
+                        repo.writeFieldReview(mappedId, fields.map {
+                            it.copy(id = UUID.randomUUID().toString(), itemId = mappedId)
+                        })
+                    }
+                }
                 mappedDrafts.forEach { repo.dao.putDraft(DraftRecord(it.id, it.toJson().toString(), it.updatedAt)) }
             }
             committed = true
             // DataStore is separate from Room; content remains safe even if restoring preferences fails.
-            val preferenceWarning = if(restorePreferences) runCatching { repo.preferences.update(restoredPrefs) }.exceptionOrNull()?.let { "偏好设置未能恢复，请在设置中重新调整" } else null
+            val preferenceWarning = if(restorePreferences) runCatching { repo.preferences.update(restoredPrefs) }.exceptionOrNull()?.let { tr(R.string.preferences_could_not_be_restored_adjust_them_in_set_ead876) } else null
             mappedRows.forEach { ReminderScheduler.sync(repo.context, it.item) }
             ImportResult(mappedRows.size, skipped, conflicts, mappedDrafts.size, preferenceWarning)
         } catch(e: UserError) { throw e }
-        catch(_: java.util.zip.ZipException) { throw UserError("备份压缩包损坏或包含不安全的路径") }
+        catch(_: java.util.zip.ZipException) { throw UserError(tr(R.string.the_backup_archive_is_damaged_or_contains_an_unsafe_6fc65b)) }
         catch(e: SecurityException) { throw e }
         catch(e: java.io.IOException) { throw e }
-        catch(_: Exception) { throw UserError("备份内容损坏或格式不完整，未覆盖原有数据") }
+        catch(_: Exception) { throw UserError(tr(R.string.the_backup_is_damaged_or_incomplete_your_existing_da_641256)) }
         finally { if(!committed) createdFiles.forEach { it.delete() }; stage.deleteRecursively() }
     } }
 
-    private fun validateType(type: String) { if(type !in listOf(ItemType.TEXT, ItemType.LINK, ItemType.IMAGE)) throw UserError("备份包含未知信息类型") }
+    private fun validateType(type: String) { if(type !in listOf(ItemType.TEXT, ItemType.LINK, ItemType.IMAGE)) throw UserError(tr(R.string.the_backup_contains_an_unknown_item_type_4aecf2)) }
     private fun validateImages(images: List<DraftImage>, assets: Map<String, JSONObject>) {
-        if(images.size > FileStore.MAX_IMAGES || images.sumOf { it.size } > FileStore.MAX_ITEM_BYTES) throw UserError("备份图片数量或大小超过限制")
+        if(images.size > FileStore.MAX_IMAGES || images.sumOf { it.size } > FileStore.MAX_ITEM_BYTES) throw UserError(tr(R.string.backup_images_exceed_the_count_or_size_limit_edcd77))
         images.forEach { image ->
-            val asset = assets[image.path] ?: throw UserError("备份图片索引缺失")
-            if(image.size <= 0 || image.size > FileStore.MAX_IMAGE_BYTES || asset.getLong("size") != image.size || !image.mime.startsWith("image/")) throw UserError("备份图片信息不完整")
+            val asset = assets[image.path] ?: throw UserError(tr(R.string.the_backup_image_index_is_missing_1307d6))
+            if(image.size <= 0 || image.size > FileStore.MAX_IMAGE_BYTES || asset.getLong("size") != image.size || !image.mime.startsWith("image/")) throw UserError(tr(R.string.backup_image_information_is_incomplete_e307ac))
         }
     }
     private fun validateRow(row: ItemWithAttachments, assets: Map<String, JSONObject>) {
         val i = row.item; validateType(i.type)
-        if(i.id.isBlank() || i.title.isBlank() || i.status !in listOf(Storage.ACTIVE, Storage.ARCHIVED, Storage.TRASHED) || i.previousStatus !in listOf(null, Storage.ACTIVE, Storage.ARCHIVED)) throw UserError("备份记录状态无效")
-        if(i.status == Storage.TRASHED && (i.previousStatus == null || i.deletedAt == null)) throw UserError("回收站记录缺少恢复信息")
-        if(i.type == ItemType.IMAGE && row.attachments.isEmpty()) throw UserError("图片记录没有附件")
-        if(i.type != ItemType.IMAGE && (i.content.isBlank() || row.attachments.isNotEmpty())) throw UserError("备份内容不完整")
-        if(i.type == ItemType.LINK && LinkParser.links(i.content).size != 1) throw UserError("备份包含无效网页链接")
-        if(row.attachments.map { it.id }.distinct().size != row.attachments.size || row.attachments.any { it.itemId != i.id }) throw UserError("附件所属记录无效")
+        if(i.id.isBlank() || i.title.isBlank() || i.status !in listOf(Storage.ACTIVE, Storage.ARCHIVED, Storage.TRASHED) || i.previousStatus !in listOf(null, Storage.ACTIVE, Storage.ARCHIVED)) throw UserError(tr(R.string.an_item_in_the_backup_has_an_invalid_status_3c1f2f))
+        if(i.status == Storage.TRASHED && (i.previousStatus == null || i.deletedAt == null)) throw UserError(tr(R.string.a_trash_item_is_missing_its_restore_information_2b45f8))
+        if(i.type == ItemType.IMAGE && row.attachments.isEmpty()) throw UserError(tr(R.string.an_image_item_has_no_attachments_d20eb1))
+        if(i.type != ItemType.IMAGE && (i.content.isBlank() || row.attachments.isNotEmpty())) throw UserError(tr(R.string.the_backup_is_incomplete_c9e216))
+        if(i.type == ItemType.LINK && LinkParser.links(i.content).size != 1) throw UserError(tr(R.string.the_backup_contains_an_invalid_web_link_a50ddc))
+        if(row.attachments.map { it.id }.distinct().size != row.attachments.size || row.attachments.any { it.itemId != i.id }) throw UserError(tr(R.string.an_attachment_refers_to_an_invalid_item_049621))
         validateImages(row.attachments.map { DraftImage(it.localPath, it.mimeType, it.size) }, assets)
     }
     private fun fingerprint(row: ItemWithAttachments, hash: (String) -> String): String {
@@ -190,6 +212,32 @@ class BackupManager(private val repo: StashRepository) {
     private fun digest(value: String) = MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
 
     companion object {
+        private fun fieldsJson(fields: List<StoredField>) = JSONArray().apply {
+            fields.sortedBy { it.position }.forEach { field ->
+                put(JSONObject().apply {
+                    put("id", field.id); put("itemId", field.itemId); put("type", field.type.name)
+                    put("label", field.label); put("value", field.value); put("confidence", field.confidence.name)
+                    put("position", field.position); put("createdAt", field.createdAt)
+                    put("sourceText", field.sourceText); put("fromImage", field.fromImage)
+                })
+            }
+        }
+
+        private fun parseFields(array: JSONArray, itemId: String): List<StoredField> {
+            require(array.length() <= SmartExtract.MAX_FIELDS)
+            val seen = mutableSetOf<String>()
+            return array.objects().mapIndexed { position, json ->
+                val type = FieldType.valueOf(json.getString("type"))
+                val value = json.getString("value")
+                val source = json.getString("sourceText")
+                require(value.isNotBlank() && value == value.trim() && value.length <= SmartExtract.MAX_VALUE_LENGTH && seen.add(value))
+                require(source.length <= 1000 && json.getString("itemId") == itemId && json.getInt("position") == position)
+                StoredField(json.getString("id"), itemId, type, type.label, value,
+                    FieldConfidence.valueOf(json.getString("confidence")), position, json.getLong("createdAt"),
+                    source, json.getBoolean("fromImage"))
+            }
+        }
+
         fun itemJson(i: StashItem) = JSONObject().apply {
             put("id", i.id); put("title", i.title); put("content", i.content); put("type", i.type)
             put("createdAt", i.createdAt); put("updatedAt", i.updatedAt); put("expiresAt", i.expiresAt)
@@ -213,7 +261,7 @@ class BackupManager(private val repo: StashRepository) {
         }
         fun parsePreferences(o: JSONObject): AppPreferences {
             val p = AppPreferences(o.getLong("defaultDuration"), o.getBoolean("defaultReminder"), o.getString("theme"), o.getString("sort"), o.getBoolean("showNotificationTitle"))
-            if(p.theme !in listOf("system", "light", "dark") || p.sort !in listOf("expiry", "created", "updated") || EXPIRY_OPTIONS.none { it.first == p.defaultDuration }) throw UserError("备份偏好设置无效")
+            if(p.theme !in listOf("system", "light", "dark") || p.sort !in listOf("expiry", "created", "updated") || EXPIRY_OPTIONS.none { it.first == p.defaultDuration }) throw UserError(tr(R.string.the_backup_contains_invalid_preferences_bf762d))
             return p
         }
     }

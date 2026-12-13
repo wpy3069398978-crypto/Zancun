@@ -1,12 +1,16 @@
 package com.stash.app.data
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.content.Context
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class StorageCategory(val label: String) {
-    ACTIVE("暂存附件"), ARCHIVED("归档附件"), DRAFTS("草稿及其他文件"), TRASH("回收站附件"), CACHE("缓存"), DATABASE("数据库及其他开销")
+enum class StorageCategory(private val labelRes: Int) {
+    ACTIVE(R.string.stash_attachments_a608de), ARCHIVED(R.string.archive_attachments_f2d9fb), DRAFTS(R.string.drafts_and_other_files_0f8768), TRASH(R.string.trash_attachments_429598), CACHE(R.string.cache_6cdba4), DATABASE(R.string.database_and_other_storage_a8b9de);
+    val label: String get() = tr(labelRes)
 }
 data class StorageUsage(val bytes: Map<StorageCategory, Long>, val errors: Int = 0, val measuredAt: Long = System.currentTimeMillis()) {
     val total: Long get() = bytes.values.sum()

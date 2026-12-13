@@ -8,6 +8,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.lifecycle.ViewModelProvider
 import com.stash.app.data.*
 import kotlinx.coroutines.*
 import org.junit.*
@@ -74,6 +75,67 @@ class GlassMotionTest {
         compose.onNodeWithText("使用此时间").performClick()
         compose.onNodeWithText("保存暂存").assertExists()
         compose.onNodeWithText("自定义日期与时间").assertDoesNotExist()
+    }
+
+    @Test fun dockKeepsOneSelectedTabAcrossSwitches() {
+        val archive = compose.onNode(hasContentDescription("归档") and hasClickAction())
+        val trash = compose.onNode(hasContentDescription("回收站") and hasClickAction())
+        archive.performClick().assertIsSelected()
+        trash.performClick().assertIsSelected()
+        archive.assertIsNotSelected()
+        compose.onNode(hasContentDescription("暂存") and hasClickAction()).performClick().assertIsSelected()
+        compose.onNodeWithTag("new-item").assertIsDisplayed()
+    }
+
+    @Test fun cardPressShrinksAndRecoversToRest() {
+        val id = runBlocking { repo.save(EditorDraft(title = "StashQA-1502 Press", content = "Test only", duration = -1)) }
+        compose.onNodeWithTag("home-list").performScrollToNode(hasText("StashQA-1502 Press"))
+        val row = compose.onNodeWithTag("swipe-card-$id")
+        val content = compose.onNode(hasText("StashQA-1502 Press") and hasClickAction())
+        val original = content.fetchSemanticsNode().boundsInRoot.width
+        compose.mainClock.autoAdvance = false
+        row.performTouchInput { down(center) }
+        compose.mainClock.advanceTimeBy(240)
+        val pressed = content.fetchSemanticsNode().boundsInRoot.width
+        assertTrue("Press scale $pressed / $original", pressed / original in .967f.. .989f)
+        row.performTouchInput { cancel() }
+        compose.mainClock.advanceTimeBy(320)
+        assertTrue("Card returns to its resting width", abs(content.fetchSemanticsNode().boundsInRoot.width - original) < 2)
+    }
+
+    @Test fun partialSwipeRevealsArchiveAndFlingArchivesWithoutDeleting() {
+        val id = runBlocking { repo.save(EditorDraft(title = "StashQA-1503 Swipe", content = "Test only", duration = -1)) }
+        compose.onNodeWithTag("home-list").performScrollToNode(hasText("StashQA-1503 Swipe"))
+        val row = compose.onNodeWithTag("swipe-card-$id")
+        row.performTouchInput { swipe(center.copy(x = width * .93f), center.copy(x = width * .59f), 550) }
+        compose.onNodeWithTag("trailing-${id}-2").assertIsDisplayed().assertIsEnabled()
+        assertEquals(Storage.ACTIVE, runBlocking { repo.dao.find(id)!!.item.status })
+        row.performTouchInput { swipe(center.copy(x = width * .78f), center.copy(x = width * .48f), 65) }
+        compose.waitUntil(10_000) { runBlocking { repo.dao.find(id)?.item?.status == Storage.ARCHIVED } }
+        assertEquals(1, runBlocking { repo.dao.all().size })
+    }
+
+    @Test fun newEditorFocusesBodyAndTwoSaveRequestsPersistOnlyOnce() {
+        val vm = ViewModelProvider(compose.activity)[StashViewModel::class.java]
+        compose.onNodeWithTag("new-item").performClick()
+        compose.onNodeWithTag("editor-body").assertIsFocused()
+        compose.onNodeWithTag("editor-body").performTextInput("StashQA-1504 focused body")
+        compose.onNodeWithTag("editor-body").performImeAction()
+        compose.onNodeWithTag("editor-body").assertIsNotFocused()
+        compose.runOnUiThread { vm.save(); vm.save() }
+        compose.waitUntil(10_000) { runBlocking { repo.dao.all().size == 1 } }
+        compose.onNodeWithTag("new-item").assertIsDisplayed()
+        assertEquals("StashQA-1504 focused body", runBlocking { repo.dao.all().single().item.content })
+    }
+
+    @Test fun copyingShowsAndClearsTheSuccessStateWithoutOpeningTheCard() {
+        runBlocking { repo.save(EditorDraft(title = "StashQA-1505 Copy", content = "取件码 482913", duration = -1)) }
+        compose.onNodeWithTag("home-list").performScrollToNode(hasText("StashQA-1505 Copy"))
+        val button = compose.onNodeWithTag("card-copy-key")
+        val copied = SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "已复制取件码")
+        button.performClick().assert(copied)
+        compose.onNodeWithTag("new-item").assertIsDisplayed()
+        compose.waitUntil(4_000) { compose.onAllNodes(copied).fetchSemanticsNodes().isEmpty() }
     }
     @Test fun emptyExternalShareShowsGlassErrorAndReturns() {
         val intent = Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")

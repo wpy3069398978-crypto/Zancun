@@ -28,7 +28,11 @@ class ReminderTest {
             work()
             val first = withContext(Dispatchers.IO) { repo.dao.find(id)!!.item.notifiedAt }
             assertNotNull(first)
-            val notification = context.getSystemService(NotificationManager::class.java).activeNotifications.first { it.id == id.hashCode() }.notification
+            val notification = withTimeout(5000) {
+                var delivered = context.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == id.hashCode() }
+                while(delivered == null) { delay(50); delivered = context.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == id.hashCode() } }
+                delivered.notification
+            }
             assertEquals("有一条暂存已到期，点击查看", notification.extras.getString("android.text"))
             work()
             assertEquals(first, withContext(Dispatchers.IO) { repo.dao.find(id)!!.item.notifiedAt })

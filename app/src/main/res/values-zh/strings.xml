@@ -1,0 +1,432 @@
+<resources>
+    <string name="app_name">暂存</string>
+    <string name="some_image_files_are_missing_check_the_affected_item_6e6c9e" formatted="false">"有图片文件缺失，备份未完成，请先检查对应信息"</string>
+    <string name="the_backup_index_exceeds_the_safety_limit_reduce_its_91a3ed" formatted="false">"备份记录索引超过安全限制，请先减少内容后重试"</string>
+    <string name="cannot_write_to_the_selected_location_a1dc37" formatted="false">"无法写入所选位置"</string>
+    <string name="the_backup_contains_an_invalid_directory_e6151b" formatted="false">"备份包含无效目录"</string>
+    <string name="the_backup_contains_an_unsafe_file_path_987645" formatted="false">"备份包含不安全的文件路径"</string>
+    <string name="the_backup_contains_duplicate_files_or_too_many_entr_64c148" formatted="false">"备份文件重复或数量过多"</string>
+    <string name="not_enough_space_to_safely_extract_and_save_this_bac_06b637" formatted="false">"可用空间不足以安全解压并保存此备份，请先释放空间"</string>
+    <string name="a_file_in_the_backup_exceeds_the_safety_limit_d4fbd8" formatted="false">"备份单个文件超过安全限制"</string>
+    <string name="not_enough_space_to_safely_import_this_backup_b43145" formatted="false">"可用空间不足，无法安全导入"</string>
+    <string name="cannot_read_the_backup_file_702c1b" formatted="false">"无法读取备份文件"</string>
+    <string name="this_is_not_a_stash_backup_ff97f6" formatted="false">"这不是暂存备份文件"</string>
+    <string name="the_backup_manifest_is_damaged_a1fc58" formatted="false">"备份说明文件损坏"</string>
+    <string name="this_backup_format_or_version_is_not_supported_e207f0" formatted="false">"不支持此备份格式或版本"</string>
+    <string name="the_backup_contains_duplicate_resources_eeaaad" formatted="false">"备份资源存在重复"</string>
+    <string name="an_image_path_in_the_backup_is_invalid_b99e96" formatted="false">"备份图片路径无效"</string>
+    <string name="a_backup_image_is_missing_or_failed_verification_fc1d9a" formatted="false">"备份图片缺失或校验失败"</string>
+    <string name="the_backup_contains_duplicate_item_ids_67574c" formatted="false">"备份记录标识重复"</string>
+    <string name="a_draft_has_an_invalid_expiry_setting_738233" formatted="false">"草稿有效期无效"</string>
+    <string name="an_image_index_is_missing_79018e" formatted="false">"图片索引缺失"</string>
+    <string name="a_draft_image_is_missing_c93768" formatted="false">"草稿图片缺失"</string>
+    <string name="preferences_could_not_be_restored_adjust_them_in_set_ead876" formatted="false">"偏好设置未能恢复，请在设置中重新调整"</string>
+    <string name="the_backup_archive_is_damaged_or_contains_an_unsafe_6fc65b" formatted="false">"备份压缩包损坏或包含不安全的路径"</string>
+    <string name="the_backup_is_damaged_or_incomplete_your_existing_da_641256" formatted="false">"备份内容损坏或格式不完整，未覆盖原有数据"</string>
+    <string name="the_backup_contains_an_unknown_item_type_4aecf2" formatted="false">"备份包含未知信息类型"</string>
+    <string name="backup_images_exceed_the_count_or_size_limit_edcd77" formatted="false">"备份图片数量或大小超过限制"</string>
+    <string name="the_backup_image_index_is_missing_1307d6" formatted="false">"备份图片索引缺失"</string>
+    <string name="backup_image_information_is_incomplete_e307ac" formatted="false">"备份图片信息不完整"</string>
+    <string name="an_item_in_the_backup_has_an_invalid_status_3c1f2f" formatted="false">"备份记录状态无效"</string>
+    <string name="a_trash_item_is_missing_its_restore_information_2b45f8" formatted="false">"回收站记录缺少恢复信息"</string>
+    <string name="an_image_item_has_no_attachments_d20eb1" formatted="false">"图片记录没有附件"</string>
+    <string name="the_backup_is_incomplete_c9e216" formatted="false">"备份内容不完整"</string>
+    <string name="the_backup_contains_an_invalid_web_link_a50ddc" formatted="false">"备份包含无效网页链接"</string>
+    <string name="an_attachment_refers_to_an_invalid_item_049621" formatted="false">"附件所属记录无效"</string>
+    <string name="the_backup_contains_invalid_preferences_bf762d" formatted="false">"备份偏好设置无效"</string>
+    <string name="invalid_image_path_6c244c" formatted="false">"图片路径无效"</string>
+    <string name="cannot_create_the_image_folder_check_available_stora_4986ce" formatted="false">"无法创建图片目录，请检查可用空间"</string>
+    <string name="you_can_save_up_to_20_images_per_item_71a4f3" formatted="false">"每条最多保存20张图片"</string>
+    <string name="cannot_read_images_from_this_source_5bf133" formatted="false">"无法读取这个图片来源"</string>
+    <string name="select_an_image_file_ed35aa" formatted="false">"请选择图片文件"</string>
+    <string name="each_image_must_be_25_mb_or_smaller_4c8681" formatted="false">"单张图片不能超过25MB"</string>
+    <string name="images_in_one_item_must_total_100_mb_or_less_74cfe7" formatted="false">"每条图片合计不能超过100MB"</string>
+    <string name="your_device_is_low_on_storage_free_some_space_and_tr_706319" formatted="false">"手机存储空间不足，请清理后重试"</string>
+    <string name="image_access_has_expired_select_it_again_47d78c" formatted="false">"图片授权已失效，请重新选择"</string>
+    <string name="this_image_is_damaged_or_its_format_is_not_supported_cf1aec" formatted="false">"图片损坏或格式不受支持"</string>
+    <string name="this_item_no_longer_exists_50c8b7" formatted="false">"这条信息已不存在"</string>
+    <string name="restore_this_item_first_a316b2" formatted="false">"请先恢复这条信息"</string>
+    <string name="this_draft_has_already_been_saved_or_discarded_d560f6" formatted="false">"此草稿已保存或放弃"</string>
+    <string name="review_the_images_that_could_not_be_added_first_6de843" formatted="false">"请先确认未能读取的图片"</string>
+    <string name="add_at_least_one_image_1c90c6" formatted="false">"请至少添加一张图片"</string>
+    <string name="the_images_exceed_the_size_limit_67f4f7" formatted="false">"图片超过容量限制"</string>
+    <string name="an_image_file_is_missing_add_it_again_178f2e" formatted="false">"图片文件不存在，请重新添加"</string>
+    <string name="enter_some_content_3bf2ff" formatted="false">"请填写正文内容"</string>
+    <string name="a_link_item_must_contain_one_valid_http_or_https_url_56e4a8" formatted="false">"链接类型需包含一个有效的 HTTP 或 HTTPS 网址"</string>
+    <string name="choose_an_expiry_time_in_the_future_e51181" formatted="false">"请选择未来的到期时间"</string>
+    <string name="choose_an_expiry_period_e5053f" formatted="false">"请选择有效期"</string>
+    <string name="saved_images_53c2d5" formatted="false">"暂存图片"</string>
+    <string name="cannot_clean_up_unreferenced_files_70a55e" formatted="false">"无法清理未引用文件"</string>
+    <string name="something_went_wrong_try_again_51d3cb" formatted="false">"操作失败，请重试"</string>
+    <string name="file_access_has_expired_select_the_file_again_09453e" formatted="false">"读取权限已失效，请重新选择文件"</string>
+    <string name="the_file_is_missing_or_can_no_longer_be_read_02816d" formatted="false">"文件不存在或已无法读取"</string>
+    <string name="cannot_read_or_write_the_file_check_available_storag_59360e" formatted="false">"读写失败，请检查可用空间后重试"</string>
+    <string name="something_went_wrong_try_again_your_existing_content_6f3b53" formatted="false">"操作失败，请重试；原有内容已保留"</string>
+    <string name="stash_attachments_a608de" formatted="false">"暂存附件"</string>
+    <string name="archive_attachments_f2d9fb" formatted="false">"归档附件"</string>
+    <string name="drafts_and_other_files_0f8768" formatted="false">"草稿及其他文件"</string>
+    <string name="trash_attachments_429598" formatted="false">"回收站附件"</string>
+    <string name="cache_6cdba4" formatted="false">"缓存"</string>
+    <string name="database_and_other_storage_a8b9de" formatted="false">"数据库及其他开销"</string>
+    <string name="text_30_minutes_c9e724" formatted="false">"30分钟"</string>
+    <string name="text_1_hour_3a9a57" formatted="false">"1小时"</string>
+    <string name="text_6_hours_57937c" formatted="false">"6小时"</string>
+    <string name="text_1_day_5afaef" formatted="false">"1天"</string>
+    <string name="text_3_days_b30a92" formatted="false">"3天"</string>
+    <string name="text_7_days_ecfe0a" formatted="false">"7天"</string>
+    <string name="text_30_days_ff788b" formatted="false">"30天"</string>
+    <string name="keep_forever_04f3ec" formatted="false">"永久保留"</string>
+    <string name="expired_75e6c9" formatted="false">"已到期"</string>
+    <string name="due_soon_less_than_a_minute_d09ea5" formatted="false">"即将到期 · 不足1分钟"</string>
+    <string name="minutes_left_2ba9b0">"剩余%1$s分钟"</string>
+    <string name="hours_left_94a64e">"剩余%1$s小时"</string>
+    <string name="days_left_743b80">"剩余%1$s天"</string>
+    <string name="this_image_is_too_large_crop_it_before_trying_again_bd08ed" formatted="false">"图片尺寸过大，请裁剪后再识别"</string>
+    <string name="no_text_found_try_a_clearer_image_4e3b61" formatted="false">"没有识别到文字，请选择更清晰的图片"</string>
+    <string name="expiry_reminders_ce425c" formatted="false">"到期提醒"</string>
+    <string name="only_for_expiry_reminders_you_choose_to_enable_808d7e" formatted="false">"仅用于你主动开启的暂存到期提醒"</string>
+    <string name="a_stash_item_has_expired_e8e54a" formatted="false">"暂存信息已到期"</string>
+    <string name="has_expired_tap_to_view_64ad24">"「%1$s」已到期，点击查看"</string>
+    <string name="an_item_has_expired_tap_to_view_6040fc" formatted="false">"有一条暂存已到期，点击查看"</string>
+    <string name="cannot_read_local_items_right_now_50fbeb">"暂时无法读取本地信息：%1$s"</string>
+    <string name="cannot_read_drafts_right_now_6f2d59">"暂时无法读取草稿：%1$s"</string>
+    <string name="text_recognition_failed_try_again_or_choose_another_78da11" formatted="false">"文字识别失败，请重试或更换图片"</string>
+    <string name="cleanup_settings_cannot_be_read_automatic_cleanup_is_dc4762" formatted="false">"清理安全设置暂时无法读取，自动清理已暂停"</string>
+    <string name="cannot_read_this_draft_right_now_0dc333">"草稿暂时无法读取：%1$s"</string>
+    <string name="trash_cleanup_could_not_finish_it_will_be_checked_ag_55d824" formatted="false">"回收站清理暂未完成，将在后续检查重试"</string>
+    <string name="some_files_could_not_be_measured_these_totals_are_in_40c2fc" formatted="false">"部分文件暂时无法统计，当前数值不完整，请重试"</string>
+    <string name="cannot_measure_storage_right_now_try_again_8af5eb" formatted="false">"暂时无法统计存储空间，请重试"</string>
+    <string name="automatic_cleanup_is_on_existing_trash_items_are_pro_11f991" formatted="false">"自动清理已开启，已有回收站内容至少再保留30天"</string>
+    <string name="automatic_cleanup_is_off_222551" formatted="false">"自动清理已关闭"</string>
+    <string name="this_draft_could_not_be_saved_cd6761">"草稿暂未保存：%1$s"</string>
+    <string name="this_draft_has_already_been_saved_or_discarded_1d7d49" formatted="false">"草稿已保存或放弃"</string>
+    <string name="draft_discarded_592450" formatted="false">"已放弃草稿"</string>
+    <string name="could_not_add_images_49829a">"%1$s张图片未能添加：%2$s"</string>
+    <string name="pin_updated_33e68b" formatted="false">"置顶状态已更新"</string>
+    <string name="archived_5cfbea" formatted="false">"已归档"</string>
+    <string name="moved_to_trash_3cb7d2" formatted="false">"已移至回收站"</string>
+    <string name="restored_6aa9ad" formatted="false">"已恢复"</string>
+    <string name="updated_112f98" formatted="false">"已更新"</string>
+    <string name="undone_61063b" formatted="false">"已撤销"</string>
+    <string name="restored_to_stash_03315a" formatted="false">"已恢复至暂存"</string>
+    <string name="expiry_updated_f637dc" formatted="false">"有效期已更新"</string>
+    <string name="permanently_deleted_b2e5fd" formatted="false">"已永久删除"</string>
+    <string name="backup_exported_keep_the_file_in_a_safe_place_234138" formatted="false">"备份已导出，请妥善保管"</string>
+    <string name="import_complete_items_and_drafts_added_skipped_confl_d6c3a3">"导入完成：新增%1$s条、草稿%2$s份，跳过%3$s条，冲突另存%4$s条"</string>
+    <string name="freed_your_items_and_drafts_have_been_preserved_4a8889">"已释放%1$s，信息与草稿均已保留"</string>
+    <string name="sharing_was_interrupted_select_the_content_again_d36403" formatted="false">"分享被中断，请重新选择需要保存的内容"</string>
+    <string name="nothing_to_save_share_text_a_web_link_or_images_agai_358d22" formatted="false">"没有可保存的分享内容，请重新分享文字、网页或图片"</string>
+    <string name="custom_c49333" formatted="false">"自定义"</string>
+    <string name="mmm_d_yyyy_hh_mm_01f7fe" formatted="false">"yyyy年M月d日 HH:mm"</string>
+    <string name="link_715022" formatted="false">"链接"</string>
+    <string name="image_be8da6" formatted="false">"图片"</string>
+    <string name="text_f4d3da" formatted="false">"文字"</string>
+    <string name="back_11d024" formatted="false">"返回"</string>
+    <string name="choose_expiry_d57079" formatted="false">"选择有效期"</string>
+    <string name="starts_from_now_or_the_current_expiry_time_whichever_b65780" formatted="false">"从当前时间与原到期时间中较晚者起算。"</string>
+    <string name="default_4eea27" formatted="false">" · 默认"</string>
+    <string name="custom_date_and_time_490c2f" formatted="false">"自定义日期与时间"</string>
+    <string name="cancel_4d0b46" formatted="false">"取消"</string>
+    <string name="permanently_delete_items_dd2719">"永久删除%1$s 条信息？"</string>
+    <string name="their_images_will_also_be_deleted_this_cannot_be_und_009262" formatted="false">"对应图片也会被删除，此操作无法撤销。"</string>
+    <string name="delete_permanently_a7fadb" formatted="false">"永久删除"</string>
+    <string name="stash_c4755b" formatted="false">"暂存"</string>
+    <string name="copied_e381a5" formatted="false">"已复制"</string>
+    <string name="cannot_open_sharing_from_this_screen_return_to_home_f54dd8" formatted="false">"当前页面无法打开系统分享，请返回首页重试"</string>
+    <string name="the_image_file_is_missing_831f99" formatted="false">"图片文件不存在"</string>
+    <string name="share_from_stash_2ea731" formatted="false">"分享暂存"</string>
+    <string name="item_details_d232aa" formatted="false">"信息详情"</string>
+    <string name="edit_item_9799c4" formatted="false">"编辑信息"</string>
+    <string name="more_actions_77836d" formatted="false">"更多操作"</string>
+    <string name="unpin_cfb5cd" formatted="false">"取消置顶"</string>
+    <string name="pin_7bcf18" formatted="false">"置顶"</string>
+    <string name="share_content_965427" formatted="false">"分享内容"</string>
+    <string name="archive_ddfde7" formatted="false">"归档"</string>
+    <string name="move_to_trash_b33b92" formatted="false">"移至回收站"</string>
+    <string name="this_item_no_longer_exists_00ca1d" formatted="false">"这条信息已不存在。"</string>
+    <string name="it_may_have_been_permanently_deleted_43985a" formatted="false">"它可能已被永久删除。"</string>
+    <string name="pinned_d7d970" formatted="false">"已置顶"</string>
+    <string name="created_nupdated_687ebe">"创建于 %1$s\n修改于 %2$s"</string>
+    <string name="copy_content_3aeb16" formatted="false">"复制内容"</string>
+    <string name="larger_text_c5d7f8" formatted="false">"放大查看"</string>
+    <string name="no_valid_web_link_to_open_42ab62" formatted="false">"没有可打开的有效网页链接"</string>
+    <string name="no_browser_found_to_open_this_link_f5fede" formatted="false">"未找到可打开此链接的浏览器"</string>
+    <string name="open_link_6d02ca" formatted="false">"打开链接"</string>
+    <string name="image_tap_for_full_screen_3ea614">"图片%1$s，点击全屏预览"</string>
+    <string name="this_image_is_missing_or_cannot_be_displayed_try_res_ef4561" formatted="false">"图片不存在或无法预览，可尝试从备份恢复。"</string>
+    <string name="extract_image_text_293253" formatted="false">"识别图片文字"</string>
+    <string name="in_trash_a351bf" formatted="false">"已在回收站"</string>
+    <string name="expires_7457c8">"到期时间：%1$s"</string>
+    <string name="reminder_70d901" formatted="false">"到期提醒："</string>
+    <string name="stopped_75dddf" formatted="false">"已停止"</string>
+    <string name="not_needed_069594" formatted="false">"无需提醒"</string>
+    <string name="off_b9004e" formatted="false">"未开启"</string>
+    <string name="on_but_notifications_are_blocked_47b295" formatted="false">"已开启，但系统通知未允许"</string>
+    <string name="this_expiry_has_already_been_handled_1fc1db" formatted="false">"本次到期已处理"</string>
+    <string name="on_battery_settings_may_delay_delivery_e02e35" formatted="false">"已开启，可能受系统省电影响而延迟"</string>
+    <string name="extend_expiry_890c1d" formatted="false">"延长有效期"</string>
+    <string name="share_7bbacf" formatted="false">"系统分享"</string>
+    <string name="restore_to_stash_edc6e5" formatted="false">"恢复至暂存"</string>
+    <string name="restore_to_its_previous_location_9d40e9" formatted="false">"恢复到删除前的位置"</string>
+    <string name="copy_4edd1d" formatted="false">"复制"</string>
+    <string name="close_6c14bd" formatted="false">"关闭"</string>
+    <string name="full_screen_image_pinch_to_zoom_03e68e">"全屏图片%1$s，可双指缩放"</string>
+    <string name="this_image_is_missing_or_cannot_be_displayed_18968f" formatted="false">"图片不存在或无法预览"</string>
+    <string name="zoom_out_96c9ec" formatted="false">"缩小图片"</string>
+    <string name="zoom_in_44253e" formatted="false">"放大图片"</string>
+    <string name="reset_zoom_607baa" formatted="false">"复位图片"</string>
+    <string name="close_preview_bf7630" formatted="false">"关闭预览"</string>
+    <string name="pinch_to_zoom_swipe_between_images_when_fully_zoomed_750dc7" formatted="false">"双指缩放 · 原始大小时可左右切换"</string>
+    <string name="your_item_will_still_be_saved_reminders_need_notific_b2e694" formatted="false">"信息仍会保存；系统通知未允许时无法发送提醒"</string>
+    <string name="edit_stash_item_b70863" formatted="false">"编辑暂存"</string>
+    <string name="new_stash_item_177618" formatted="false">"新建暂存"</string>
+    <string name="processing_ce9fd5" formatted="false">"正在处理…"</string>
+    <string name="save_item_cd53b4" formatted="false">"保存暂存"</string>
+    <string name="item_type_149ca4" formatted="false">"信息类型"</string>
+    <string name="title_optional_586e89" formatted="false">"标题（选填）"</string>
+    <string name="leave_blank_to_generate_a_title_from_the_content_45edb7" formatted="false">"留空则根据内容自动生成"</string>
+    <string name="web_link_and_notes_749cd0" formatted="false">"网页链接与说明"</string>
+    <string name="image_notes_optional_65bb0d" formatted="false">"图片说明（选填）"</string>
+    <string name="content_d5db3a" formatted="false">"正文内容"</string>
+    <string name="add_a_note_about_these_images_8bc856" formatted="false">"为图片留一点说明"</string>
+    <string name="useful_now_save_it_for_a_while_3cbca9" formatted="false">"现在需要，暂时存下。"</string>
+    <string name="extract_text_from_an_image_e7ce3e" formatted="false">"从图片识别文字"</string>
+    <string name="images_20_9e70c3">"图片 · %1$s/20"</string>
+    <string name="added_image_46e860" formatted="false">"已添加的图片"</string>
+    <string name="remove_image_089db3" formatted="false">"移除图片"</string>
+    <string name="add_images_e53930" formatted="false">"添加图片"</string>
+    <string name="original_files_up_to_25_mb_each_up_to_100_mb_per_ite_bc1019" formatted="false">"保留原文件 · 单张最多25MB · 每条合计100MB"</string>
+    <string name="some_images_could_not_be_added_review_the_content_ab_d1245e" formatted="false">"部分图片未能添加，请检查上方内容。"</string>
+    <string name="keep_only_the_images_that_were_added_ea0531" formatted="false">"我已知晓，只保留已添加的图片"</string>
+    <string name="expiry_222460" formatted="false">"有效期"</string>
+    <string name="keep_original_expiry_f11526">"保持原到期时间：%1$s"</string>
+    <string name="items_kept_forever_do_not_need_reminders_258f08" formatted="false">"永久保留的信息无需提醒"</string>
+    <string name="battery_settings_may_delay_reminders_73088a" formatted="false">"系统省电策略可能导致提醒延迟"</string>
+    <string name="reminders_are_on_but_notifications_are_blocked_you_c_191244" formatted="false">"已开启提醒，但系统通知未允许。保存不受影响。"</string>
+    <string name="open_notification_settings_7c8467" formatted="false">"前往系统通知设置"</string>
+    <string name="unsaved_content_is_kept_in_local_drafts_d69dca" formatted="false">"未保存的内容会保留在本机草稿中。"</string>
+    <string name="change_item_type_2e00cb" formatted="false">"更改信息类型？"</string>
+    <string name="images_will_not_be_saved_with_the_type_the_original_bb185f">"图片不会随%1$s类型保存。原记录会在你点击保存后才被修改。"</string>
+    <string name="change_type_9a0d4d" formatted="false">"更改类型"</string>
+    <string name="leave_the_editor_701953" formatted="false">"离开编辑？"</string>
+    <string name="keep_this_draft_for_later_or_discard_these_edits_82b6d3" formatted="false">"可以保留草稿稍后继续，也可以明确放弃这次编辑。"</string>
+    <string name="keep_draft_and_leave_6a93a2" formatted="false">"保留草稿并离开"</string>
+    <string name="discard_b8a81b" formatted="false">"放弃"</string>
+    <string name="keep_editing_3a481b" formatted="false">"继续编辑"</string>
+    <string name="previous_month_69bb16" formatted="false">"上个月"</string>
+    <string name="_a9eb0a">"%1$s年%2$s月"</string>
+    <string name="next_month_8c9b38" formatted="false">"下个月"</string>
+    <string name="m_d274ee" formatted="false">"一"</string>
+    <string name="t_1d5639" formatted="false">"二"</string>
+    <string name="w_49ddb0" formatted="false">"三"</string>
+    <string name="t_4f8874" formatted="false">"四"</string>
+    <string name="f_8f07f5" formatted="false">"五"</string>
+    <string name="s_3d72c7" formatted="false">"六"</string>
+    <string name="s_15917f" formatted="false">"日"</string>
+    <string name="_d6d008">"%1$s年%2$s月%3$s日"</string>
+    <string name="hour_00_23_d8ef83" formatted="false">"小时 00–23"</string>
+    <string name="minute_00_59_5a64f1" formatted="false">"分钟 00–59"</string>
+    <string name="enter_a_valid_hour_and_minute_740564" formatted="false">"请填写有效的小时和分钟"</string>
+    <string name="use_this_time_4eb056" formatted="false">"使用此时间"</string>
+    <string name="trash_64ea87" formatted="false">"回收站"</string>
+    <string name="processing_656aa6" formatted="false">"正在处理"</string>
+    <string name="save_for_now_clear_when_ready_f29c84" formatted="false">"暂时保存，及时清理。"</string>
+    <string name="search_f04090" formatted="false">"搜索"</string>
+    <string name="settings_7debf9" formatted="false">"设置"</string>
+    <string name="empty_trash_4833ca" formatted="false">"清空回收站"</string>
+    <string name="for_something_you_might_need_later_8e9559" formatted="false">"留给以后可能需要的你。"</string>
+    <string name="a_second_chance_for_your_information_263ee2" formatted="false">"再给重要信息一次机会。"</string>
+    <string name="a_place_for_the_things_you_need_right_now_be93f5" formatted="false">"让临时信息井然有序。"</string>
+    <string name="automatic_cleanup_awaits_your_approval_nothing_will_baeebb" formatted="false">"自动清理规则待确认，当前不会自动删除信息。"</string>
+    <string name="automatic_cleanup_is_off_items_remain_until_you_conf_d65130" formatted="false">"自动清理已关闭，信息仅在你确认永久删除后移除。"</string>
+    <string name="trash_items_are_permanently_deleted_365_days_after_r_6c3ffa" formatted="false">"回收站中的信息将在删除365天后自动永久清除。历史及导入内容受30天保护期约束。"</string>
+    <string name="in_stash_c3acea" formatted="false">"暂存总数"</string>
+    <string name="due_soon_810ab2" formatted="false">"即将到期"</string>
+    <string name="drafts_500898">"未完成草稿 · %1$s"</string>
+    <string name="all_778fc8" formatted="false">"全部"</string>
+    <string name="more_filters_194b82" formatted="false">"更多筛选"</string>
+    <string name="show_all_pins_78f06a" formatted="false">"取消仅看置顶"</string>
+    <string name="pinned_only_26977c" formatted="false">"仅看置顶"</string>
+    <string name="any_expiry_1d4f54" formatted="false">"全部有效期"</string>
+    <string name="active_f78d03" formatted="false">"正常"</string>
+    <string name="selected_97408d" formatted="false">" · 当前"</string>
+    <string name="clear_filters_4bbc4e" formatted="false">"清除筛选"</string>
+    <string name="selected_c321a5">"已选 %1$s 条"</string>
+    <string name="select_all_3e44b2" formatted="false">"全选"</string>
+    <string name="restore_79748c" formatted="false">"恢复"</string>
+    <string name="nothing_here_yet_89a904" formatted="false">"这里暂时空空的。"</string>
+    <string name="no_archived_items_yet_2455f8" formatted="false">"还没有归档信息。"</string>
+    <string name="trash_is_empty_8c1269" formatted="false">"回收站是空的。"</string>
+    <string name="no_items_match_these_filters_865aae" formatted="false">"没有符合筛选条件的信息。"</string>
+    <string name="try_changing_the_filters_9de27b" formatted="false">"试试调整筛选条件。"</string>
+    <string name="keep_information_here_while_it_is_useful_7619a8" formatted="false">"把现在有用、以后可能不再需要的信息放在这里。"</string>
+    <string name="archive_items_you_might_need_again_later_726e9f" formatted="false">"使用完的信息，可以归档留待以后。"</string>
+    <string name="removed_items_stay_here_until_you_restore_or_permane_d53409" formatted="false">"移除的信息会留在这里，可恢复或手动永久删除。"</string>
+    <string name="add_your_first_item_43c3e3" formatted="false">"添加第一条暂存"</string>
+    <string name="other_items_afc2bc" formatted="false">"其他暂存"</string>
+    <string name="edit_a7f814" formatted="false">"编辑"</string>
+    <string name="more_9b0c6c" formatted="false">"更多"</string>
+    <string name="removed_fa5bfc">"删除于 %1$s"</string>
+    <string name="archived_b093e8">"归档于 %1$s"</string>
+    <string name="more_actions_for_d58ce9">"%1$s的更多操作"</string>
+    <string name="image_thumbnail_images_in_total_5ca3e9">"图片缩略图，共%1$s张"</string>
+    <string name="recognizing_text_e4a747" formatted="false">"正在识别图片文字"</string>
+    <string name="recognition_result_569255" formatted="false">"识别结果"</string>
+    <string name="processing_on_this_device_6284d4">"正在本机处理 · %1$s/%2$s"</string>
+    <string name="review_the_text_before_applying_it_your_content_stay_970abb" formatted="false">"请校对后应用，原有内容在确认前不会改变。"</string>
+    <string name="recognized_text_2c7d89" formatted="false">"识别文字"</string>
+    <string name="suggested_title_optional_c3ea5b" formatted="false">"标题候选（选填）"</string>
+    <string name="append_to_existing_content_c019e2" formatted="false">"追加到现有内容"</string>
+    <string name="replace_existing_content_b74bd9" formatted="false">"替换现有内容"</string>
+    <string name="images_and_recognized_text_stay_on_this_device_save_50b86b" formatted="false">"图片与识别结果在本机处理。暂存仍需点击保存。"</string>
+    <string name="create_a_text_draft_a2727d" formatted="false">"生成文字草稿"</string>
+    <string name="apply_to_content_778190" formatted="false">"应用到内容"</string>
+    <string name="cancel_recognition_0e4d58" formatted="false">"取消识别"</string>
+    <string name="search_titles_content_links_or_image_notes_e9ba15" formatted="false">"搜索标题、正文或提取的号码"</string>
+    <string name="clear_search_4c60ba" formatted="false">"清除搜索内容"</string>
+    <string name="no_matching_items_262d58" formatted="false">"没有找到相关暂存。"</string>
+    <string name="try_another_keyword_or_search_scope_1d2df8" formatted="false">"试试其他关键词或搜索范围。"</string>
+    <string name="clear_selection_ca78d5">"取消选择 · %1$s"</string>
+    <string name="drafts_67ca57" formatted="false">"未完成草稿"</string>
+    <string name="drafts_stay_on_this_device_they_do_not_count_as_save_bd8711" formatted="false">"草稿仅保存在本机，不计入暂存数量，也不会触发提醒。"</string>
+    <string name="no_unfinished_drafts_f4244a" formatted="false">"没有未完成的草稿。"</string>
+    <string name="interrupted_edits_are_kept_here_97490d" formatted="false">"被打断的编辑会保留在这里。"</string>
+    <string name="editing_draft_13bd30" formatted="false">"编辑草稿"</string>
+    <string name="new_draft_9b35b1" formatted="false">"新建草稿"</string>
+    <string name="discard_draft_feebf0" formatted="false">"放弃草稿"</string>
+    <string name="discard_this_draft_f5ad5d" formatted="false">"放弃这份草稿？"</string>
+    <string name="unsaved_content_will_be_removed_the_original_saved_i_ba290f" formatted="false">"尚未保存的内容会被移除，已保存的原记录不受影响。"</string>
+    <string name="default_reminders_are_on_but_notifications_are_block_c1b771" formatted="false">"默认提醒已开启，但系统通知未允许；保存不受影响"</string>
+    <string name="processing_local_data_a5e69d" formatted="false">"正在处理本地数据…"</string>
+    <string name="general_1a0fdc" formatted="false">"通用"</string>
+    <string name="language_b11ed8" formatted="false">"语言 Language"</string>
+    <string name="language_native_zh" formatted="false">"简体中文"</string>
+    <string name="follow_system_f4bbd9" formatted="false">"跟随系统"</string>
+    <string name="default_expiry_35cf25" formatted="false">"默认有效期"</string>
+    <string name="sort_within_groups_dd5412" formatted="false">"组内默认排序"</string>
+    <string name="created_newest_first_4f35bd" formatted="false">"创建时间 · 新到旧"</string>
+    <string name="updated_newest_first_8ddc48" formatted="false">"修改时间 · 新到旧"</string>
+    <string name="expiry_soonest_first_5af9a8" formatted="false">"到期时间 · 近到远"</string>
+    <string name="remind_by_default_10bcbe" formatted="false">"新建时默认提醒"</string>
+    <string name="applies_only_to_new_items_existing_reminders_stay_un_e27d76" formatted="false">"只影响新建信息，已有提醒保持不变"</string>
+    <string name="system_notifications_b7575d" formatted="false">"系统通知"</string>
+    <string name="allowed_3dec7f" formatted="false">"已允许"</string>
+    <string name="blocked_open_system_settings_6f6263" formatted="false">"未允许，点击前往系统设置"</string>
+    <string name="show_titles_in_notifications_d254b3" formatted="false">"通知中显示标题"</string>
+    <string name="hidden_by_default_content_is_never_shown_821c50" formatted="false">"默认隐藏；正文始终不显示"</string>
+    <string name="appearance_09b58a" formatted="false">"外观"</string>
+    <string name="light_a17555" formatted="false">"浅色模式"</string>
+    <string name="dark_750642" formatted="false">"深色模式"</string>
+    <string name="data_d97701" formatted="false">"数据管理"</string>
+    <string name="storage_89266e" formatted="false">"存储空间"</string>
+    <string name="measuring_a1778d" formatted="false">"正在统计…"</string>
+    <string name="drafts_09254c">"%1$s · 草稿%2$s份"</string>
+    <string name="automatic_trash_cleanup_06879e" formatted="false">"回收站自动清理"</string>
+    <string name="approval_needed_delete_after_365_days_c85fcc" formatted="false">"待确认 · 删除365天后清理"</string>
+    <string name="on_keep_for_365_days_older_items_are_protected_53d180" formatted="false">"已开启 · 保留365天，历史内容有保护期"</string>
+    <string name="off_delete_manually_only_74cbf4" formatted="false">"已关闭 · 仅手动永久删除"</string>
+    <string name="clear_unused_cache_830bac" formatted="false">"清理无用缓存"</string>
+    <string name="keep_all_items_images_and_unfinished_drafts_f88b85" formatted="false">"保留所有信息、图片与未完成草稿"</string>
+    <string name="export_local_backup_69e899" formatted="false">"导出本地备份"</string>
+    <string name="zip_all_items_images_drafts_and_preferences_14063b" formatted="false">"ZIP：全部信息、图片、草稿和设置"</string>
+    <string name="import_local_backup_573c8c" formatted="false">"导入本地备份"</string>
+    <string name="merge_safely_without_replacing_existing_content_30d1dd" formatted="false">"安全合并，不覆盖已有内容"</string>
+    <string name="about_6d749a" formatted="false">"关于应用"</string>
+    <string name="stash_e64d08" formatted="false">"暂存 Stash"</string>
+    <string name="open_font_license_noto_sans_sc_901383" formatted="false">"开源字体许可 · Noto Sans SC"</string>
+    <string name="no_account_ads_or_cloud_service_content_and_text_rec_54f311" formatted="false">"无需账号、广告或云端服务。内容与图片识别在本机处理，应用不申请网络权限，不后台读取剪贴板或相册。系统自动备份已关闭。"</string>
+    <string name="notification_permission_is_used_only_for_local_remin_a447b3" formatted="false">"通知权限仅用于你主动开启的本地到期提醒，系统省电策略可能导致延迟。到期不会删除暂存信息；已授权的回收站自动清理将在删除365天后执行，保护期内不会清理。"</string>
+    <string name="uninstalling_deletes_local_data_export_a_backup_firs_5bc839" formatted="false">"卸载应用会删除本地数据，请自行导出备份。普通ZIP备份未加密，应保存在可信位置。永久删除不等于专业安全擦除。"</string>
+    <string name="language_is_a_device_setting_importing_a_backup_does_f4c5f9" formatted="false">"语言仅保存在本机，导入备份不会改变语言。"</string>
+    <string name="choose_a_relative_duration_or_keep_forever_for_the_d_bcbbf5" formatted="false">"默认有效期请选择相对时长或永久保留"</string>
+    <string name="the_order_of_home_groups_stays_unchanged_b28931" formatted="false">"首页分组顺序保持不变。"</string>
+    <string name="export_an_unencrypted_backup_75b8df" formatted="false">"导出未加密备份"</string>
+    <string name="the_backup_contains_all_items_trash_drafts_and_image_49250b" formatted="false">"备份含全部信息、回收站、草稿和图片。拿到文件的人可以读取内容，请选择可信的保存位置。"</string>
+    <string name="stash_backup_zip_49fbdd">"暂存备份-%1$s.zip"</string>
+    <string name="choose_save_location_aadf72" formatted="false">"选择保存位置"</string>
+    <string name="merge_backup_4c328b" formatted="false">"合并导入备份"</string>
+    <string name="existing_content_is_preserved_identical_content_is_s_7f8893" formatted="false">"不清空、不覆盖现有信息。相同内容跳过，冲突内容另存；导入的回收站内容至少再保留30天。清理授权和提醒冷却保持本机设置。"</string>
+    <string name="also_restore_preferences_77e3ff" formatted="false">"同时恢复偏好设置"</string>
+    <string name="start_import_3d0488" formatted="false">"开始导入"</string>
+    <string name="undo_9fcefd" formatted="false">"撤销"</string>
+    <string name="saved_to_stash_175836" formatted="false">"已暂存"</string>
+    <string name="try_again_e2d53a" formatted="false">"重试"</string>
+    <string name="nothing_to_save_77e1ac" formatted="false">"没有可保存的内容"</string>
+    <string name="share_text_a_web_link_or_images_again_84d821" formatted="false">"请重新分享文字、网页或图片。"</string>
+    <string name="return_to_source_app_56e541" formatted="false">"返回来源应用"</string>
+    <string name="storage_reminder_08da71" formatted="false">"暂存空间提醒"</string>
+    <string name="app_data_exceeds_1_gb_review_items_you_no_longer_nee_795bc8" formatted="false">"当前应用数据已超过1GB，建议检查不再需要的信息，释放手机存储空间。"</string>
+    <string name="view_storage_3bf0f4" formatted="false">"查看存储空间"</string>
+    <string name="later_1f55a3" formatted="false">"稍后处理"</string>
+    <string name="refresh_storage_totals_6188ce" formatted="false">"刷新存储统计"</string>
+    <string name="on_device_storage_06727e" formatted="false">"本机占用"</string>
+    <string name="text_1_gb_1_000_000_000_bytes_excludes_the_app_package_an_34abec" formatted="false">"1GB = 1,000,000,000 字节 · 不含安装包及应用外备份"</string>
+    <string name="measure_again_25e15d" formatted="false">"重新统计"</string>
+    <string name="based_on_actual_file_sizes_counted_once_shared_image_06bb1f" formatted="false">"按实际文件去重统计。共享附件优先计入暂存、归档、草稿，再计入回收站；正文及草稿文字保存在数据库中，统一计入数据库开销。删除信息不一定立即缩小数据库文件。"</string>
+    <string name="keep_all_saved_images_and_drafts_696483" formatted="false">"保留所有已保存附件和草稿"</string>
+    <string name="view_expired_items_b53e9c" formatted="false">"查看已到期信息"</string>
+    <string name="expiry_changes_status_only_it_does_not_delete_items_f49b68" formatted="false">"到期仅改变状态，不会自动删除"</string>
+    <string name="manage_archive_7d7b00" formatted="false">"管理归档信息"</string>
+    <string name="review_content_you_may_no_longer_need_684656" formatted="false">"检查以后可能不再需要的内容"</string>
+    <string name="manage_trash_84f3d1" formatted="false">"管理回收站"</string>
+    <string name="restore_items_or_confirm_permanent_deletion_a4c8be" formatted="false">"恢复或确认永久删除"</string>
+    <string name="export_a_backup_103592" formatted="false">"导出数据备份"</string>
+    <string name="save_to_a_trusted_location_outside_the_app_331e33" formatted="false">"保存到应用外的可信位置"</string>
+    <string name="trash_items_are_permanently_deleted_365_days_after_r_d8b81a" formatted="false">"回收站中的信息将在删除365天后自动永久清除。暂存和归档内容不受影响。\n\n开启后，已有回收站内容至少再保留30天；导入备份中的回收站内容也有30天保护期。你可以随时在设置中关闭。"</string>
+    <string name="agree_and_enable_c5c9ce" formatted="false">"同意并开启"</string>
+    <string name="not_now_2dc8b3" formatted="false">"暂不开启"</string>
+    <string name="cannot_read_image_f4d941" formatted="false">"图片无法读取"</string>
+    <string name="cleanup_approval_needed_b420ca" formatted="false">"自动清理待确认"</string>
+    <string name="removal_time_is_missing_manage_manually_b10dbc" formatted="false">"删除时间缺失 · 请手动处理"</string>
+    <string name="permanent_deletion_is_due_9c7791" formatted="false">"即将永久删除"</string>
+
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="font_license_title" translatable="false">Noto Sans SC · SIL OFL 1.1</string>
+    <string name="version_label">版本 %1$s</string>
+    <plurals name="minutes_left"><item quantity="one">剩余%1$d分钟</item><item quantity="other">剩余%1$d分钟</item></plurals>
+    <plurals name="hours_left"><item quantity="one">剩余%1$d小时</item><item quantity="other">剩余%1$d小时</item></plurals>
+    <plurals name="days_left"><item quantity="one">剩余%1$d天</item><item quantity="other">剩余%1$d天</item></plurals>
+    <string name="field_pickup">取件码</string>
+    <string name="field_verification">验证码</string>
+    <string name="field_order">订单号 / 运单号</string>
+    <string name="field_phone">手机号</string>
+    <string name="field_date_time">日期时间</string>
+    <string name="field_link">链接</string>
+    <string name="field_amount">金额</string>
+    <string name="field_other">其他</string>
+    <string name="field_copy">复制%1$s</string>
+    <string name="field_copied">已复制%1$s</string>
+    <string name="field_labeled_value">%1$s：%2$s</string>
+    <string name="field_title">%1$s %2$s</string>
+    <string name="key_information">关键信息</string>
+    <string name="copy_all_fields">复制全部关键信息</string>
+    <string name="all_fields_copied">已复制全部关键信息</string>
+    <string name="ocr_field_source">查看图片识别原文</string>
+    <string name="text_field_source">查看原文出处</string>
+    <string name="hide_source">收起原文出处</string>
+    <string name="show_full_text">原文（全文）</string>
+    <string name="collapse_full_text">收起原文</string>
+    <string name="retry_key_extraction">重新识别关键信息</string>
+    <string name="no_key_information">没有识别到关键信息</string>
+    <string name="edit_recognized_field">编辑%1$s</string>
+    <string name="remove_recognized_field">移除%1$s</string>
+    <string name="review_recognized_text">保存前请核对识别结果。点击可修改，左滑可移除。</string>
+    <string name="ocr_no_readable_text">没有识别到文字。请换一张更清楚的图片，或裁剪后再试。</string>
+    <string name="ocr_fields_need_distinct_values">字段值不能为空或重复。</string>
+    <string name="ocr_keep_field_edit">完成</string>
+    <string name="ocr_crop_title">框选识别区域</string>
+    <string name="ocr_crop_hint">拖动角点调整范围。只框住取件码那一小块，识别更准。</string>
+    <string name="ocr_preview_error">无法预览这张图片。</string>
+    <string name="ocr_scan_selection">识别框选区域</string>
+    <string name="ocr_scan_whole">识别整张图</string>
+    <string name="ocr_mode_title">图片识别类型</string>
+    <string name="ocr_mode_auto">自动</string>
+    <string name="ocr_mode_parcel">快递</string>
+    <string name="ocr_mode_order">订单</string>
+    <string name="field_pickup_point">取件点</string>
+    <string name="field_task">待办</string>
+    <string name="recent_draft_continue">继续编辑</string>
+    <string name="expiry_absolute_relative">%1$s到期 · %2$s</string>
+    <string name="quick_extend_duration">+%1$s</string>
+    <string name="return_to_stash">返回暂存</string>
+</resources>

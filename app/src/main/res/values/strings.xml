@@ -1,1 +1,432 @@
-<resources><string name="app_name">暂存</string></resources>
+<resources>
+    <string name="app_name">Stash</string>
+    <string name="some_image_files_are_missing_check_the_affected_item_6e6c9e" formatted="false">"Some image files are missing. Check the affected items before exporting again."</string>
+    <string name="the_backup_index_exceeds_the_safety_limit_reduce_its_91a3ed" formatted="false">"The backup index exceeds the safety limit. Reduce its contents and try again."</string>
+    <string name="cannot_write_to_the_selected_location_a1dc37" formatted="false">"Cannot write to the selected location."</string>
+    <string name="the_backup_contains_an_invalid_directory_e6151b" formatted="false">"The backup contains an invalid directory."</string>
+    <string name="the_backup_contains_an_unsafe_file_path_987645" formatted="false">"The backup contains an unsafe file path."</string>
+    <string name="the_backup_contains_duplicate_files_or_too_many_entr_64c148" formatted="false">"The backup contains duplicate files or too many entries."</string>
+    <string name="not_enough_space_to_safely_extract_and_save_this_bac_06b637" formatted="false">"Not enough space to safely extract and save this backup. Free some space first."</string>
+    <string name="a_file_in_the_backup_exceeds_the_safety_limit_d4fbd8" formatted="false">"A file in the backup exceeds the safety limit."</string>
+    <string name="not_enough_space_to_safely_import_this_backup_b43145" formatted="false">"Not enough space to safely import this backup."</string>
+    <string name="cannot_read_the_backup_file_702c1b" formatted="false">"Cannot read the backup file."</string>
+    <string name="this_is_not_a_stash_backup_ff97f6" formatted="false">"This is not a Stash backup."</string>
+    <string name="the_backup_manifest_is_damaged_a1fc58" formatted="false">"The backup manifest is damaged."</string>
+    <string name="this_backup_format_or_version_is_not_supported_e207f0" formatted="false">"This backup format or version is not supported."</string>
+    <string name="the_backup_contains_duplicate_resources_eeaaad" formatted="false">"The backup contains duplicate resources."</string>
+    <string name="an_image_path_in_the_backup_is_invalid_b99e96" formatted="false">"An image path in the backup is invalid."</string>
+    <string name="a_backup_image_is_missing_or_failed_verification_fc1d9a" formatted="false">"A backup image is missing or failed verification."</string>
+    <string name="the_backup_contains_duplicate_item_ids_67574c" formatted="false">"The backup contains duplicate item IDs."</string>
+    <string name="a_draft_has_an_invalid_expiry_setting_738233" formatted="false">"A draft has an invalid expiry setting."</string>
+    <string name="an_image_index_is_missing_79018e" formatted="false">"An image index is missing."</string>
+    <string name="a_draft_image_is_missing_c93768" formatted="false">"A draft image is missing."</string>
+    <string name="preferences_could_not_be_restored_adjust_them_in_set_ead876" formatted="false">"Preferences could not be restored. Adjust them in Settings."</string>
+    <string name="the_backup_archive_is_damaged_or_contains_an_unsafe_6fc65b" formatted="false">"The backup archive is damaged or contains an unsafe path."</string>
+    <string name="the_backup_is_damaged_or_incomplete_your_existing_da_641256" formatted="false">"The backup is damaged or incomplete. Your existing data has been preserved."</string>
+    <string name="the_backup_contains_an_unknown_item_type_4aecf2" formatted="false">"The backup contains an unknown item type."</string>
+    <string name="backup_images_exceed_the_count_or_size_limit_edcd77" formatted="false">"Backup images exceed the count or size limit."</string>
+    <string name="the_backup_image_index_is_missing_1307d6" formatted="false">"The backup image index is missing."</string>
+    <string name="backup_image_information_is_incomplete_e307ac" formatted="false">"Backup image information is incomplete."</string>
+    <string name="an_item_in_the_backup_has_an_invalid_status_3c1f2f" formatted="false">"An item in the backup has an invalid status."</string>
+    <string name="a_trash_item_is_missing_its_restore_information_2b45f8" formatted="false">"A trash item is missing its restore information."</string>
+    <string name="an_image_item_has_no_attachments_d20eb1" formatted="false">"An image item has no attachments."</string>
+    <string name="the_backup_is_incomplete_c9e216" formatted="false">"The backup is incomplete."</string>
+    <string name="the_backup_contains_an_invalid_web_link_a50ddc" formatted="false">"The backup contains an invalid web link."</string>
+    <string name="an_attachment_refers_to_an_invalid_item_049621" formatted="false">"An attachment refers to an invalid item."</string>
+    <string name="the_backup_contains_invalid_preferences_bf762d" formatted="false">"The backup contains invalid preferences."</string>
+    <string name="invalid_image_path_6c244c" formatted="false">"Invalid image path."</string>
+    <string name="cannot_create_the_image_folder_check_available_stora_4986ce" formatted="false">"Cannot create the image folder. Check available storage."</string>
+    <string name="you_can_save_up_to_20_images_per_item_71a4f3" formatted="false">"You can save up to 20 images per item."</string>
+    <string name="cannot_read_images_from_this_source_5bf133" formatted="false">"Cannot read images from this source."</string>
+    <string name="select_an_image_file_ed35aa" formatted="false">"Select an image file."</string>
+    <string name="each_image_must_be_25_mb_or_smaller_4c8681" formatted="false">"Each image must be 25 MB or smaller."</string>
+    <string name="images_in_one_item_must_total_100_mb_or_less_74cfe7" formatted="false">"Images in one item must total 100 MB or less."</string>
+    <string name="your_device_is_low_on_storage_free_some_space_and_tr_706319" formatted="false">"Your device is low on storage. Free some space and try again."</string>
+    <string name="image_access_has_expired_select_it_again_47d78c" formatted="false">"Image access has expired. Select it again."</string>
+    <string name="this_image_is_damaged_or_its_format_is_not_supported_cf1aec" formatted="false">"This image is damaged or its format is not supported."</string>
+    <string name="this_item_no_longer_exists_50c8b7" formatted="false">"This item no longer exists."</string>
+    <string name="restore_this_item_first_a316b2" formatted="false">"Restore this item first."</string>
+    <string name="this_draft_has_already_been_saved_or_discarded_d560f6" formatted="false">"This draft has already been saved or discarded."</string>
+    <string name="review_the_images_that_could_not_be_added_first_6de843" formatted="false">"Review the images that could not be added first."</string>
+    <string name="add_at_least_one_image_1c90c6" formatted="false">"Add at least one image."</string>
+    <string name="the_images_exceed_the_size_limit_67f4f7" formatted="false">"The images exceed the size limit."</string>
+    <string name="an_image_file_is_missing_add_it_again_178f2e" formatted="false">"An image file is missing. Add it again."</string>
+    <string name="enter_some_content_3bf2ff" formatted="false">"Enter some content."</string>
+    <string name="a_link_item_must_contain_one_valid_http_or_https_url_56e4a8" formatted="false">"A link item must contain one valid HTTP or HTTPS URL."</string>
+    <string name="choose_an_expiry_time_in_the_future_e51181" formatted="false">"Choose an expiry time in the future."</string>
+    <string name="choose_an_expiry_period_e5053f" formatted="false">"Choose an expiry period."</string>
+    <string name="saved_images_53c2d5" formatted="false">"Saved images"</string>
+    <string name="cannot_clean_up_unreferenced_files_70a55e" formatted="false">"Cannot clean up unreferenced files."</string>
+    <string name="something_went_wrong_try_again_51d3cb" formatted="false">"Something went wrong. Try again."</string>
+    <string name="file_access_has_expired_select_the_file_again_09453e" formatted="false">"File access has expired. Select the file again."</string>
+    <string name="the_file_is_missing_or_can_no_longer_be_read_02816d" formatted="false">"The file is missing or can no longer be read."</string>
+    <string name="cannot_read_or_write_the_file_check_available_storag_59360e" formatted="false">"Cannot read or write the file. Check available storage and try again."</string>
+    <string name="something_went_wrong_try_again_your_existing_content_6f3b53" formatted="false">"Something went wrong. Try again. Your existing content has been preserved."</string>
+    <string name="stash_attachments_a608de" formatted="false">"Stash attachments"</string>
+    <string name="archive_attachments_f2d9fb" formatted="false">"Archive attachments"</string>
+    <string name="drafts_and_other_files_0f8768" formatted="false">"Drafts and other files"</string>
+    <string name="trash_attachments_429598" formatted="false">"Trash attachments"</string>
+    <string name="cache_6cdba4" formatted="false">"Cache"</string>
+    <string name="database_and_other_storage_a8b9de" formatted="false">"Database and other storage"</string>
+    <string name="text_30_minutes_c9e724" formatted="false">"30 minutes"</string>
+    <string name="text_1_hour_3a9a57" formatted="false">"1 hour"</string>
+    <string name="text_6_hours_57937c" formatted="false">"6 hours"</string>
+    <string name="text_1_day_5afaef" formatted="false">"1 day"</string>
+    <string name="text_3_days_b30a92" formatted="false">"3 days"</string>
+    <string name="text_7_days_ecfe0a" formatted="false">"7 days"</string>
+    <string name="text_30_days_ff788b" formatted="false">"30 days"</string>
+    <string name="keep_forever_04f3ec" formatted="false">"Keep forever"</string>
+    <string name="expired_75e6c9" formatted="false">"Expired"</string>
+    <string name="due_soon_less_than_a_minute_d09ea5" formatted="false">"Due soon · less than a minute"</string>
+    <string name="minutes_left_2ba9b0">"%1$s minutes left"</string>
+    <string name="hours_left_94a64e">"%1$s hours left"</string>
+    <string name="days_left_743b80">"%1$s days left"</string>
+    <string name="this_image_is_too_large_crop_it_before_trying_again_bd08ed" formatted="false">"This image is too large. Crop it before trying again."</string>
+    <string name="no_text_found_try_a_clearer_image_4e3b61" formatted="false">"No text found. Try a clearer image."</string>
+    <string name="expiry_reminders_ce425c" formatted="false">"Expiry reminders"</string>
+    <string name="only_for_expiry_reminders_you_choose_to_enable_808d7e" formatted="false">"Only for expiry reminders you choose to enable"</string>
+    <string name="a_stash_item_has_expired_e8e54a" formatted="false">"A Stash item has expired"</string>
+    <string name="has_expired_tap_to_view_64ad24">"“%1$s” has expired. Tap to view."</string>
+    <string name="an_item_has_expired_tap_to_view_6040fc" formatted="false">"An item has expired. Tap to view."</string>
+    <string name="cannot_read_local_items_right_now_50fbeb">"Cannot read local items right now: %1$s"</string>
+    <string name="cannot_read_drafts_right_now_6f2d59">"Cannot read drafts right now: %1$s"</string>
+    <string name="text_recognition_failed_try_again_or_choose_another_78da11" formatted="false">"Text recognition failed. Try again or choose another image."</string>
+    <string name="cleanup_settings_cannot_be_read_automatic_cleanup_is_dc4762" formatted="false">"Cleanup settings cannot be read. Automatic cleanup is paused."</string>
+    <string name="cannot_read_this_draft_right_now_0dc333">"Cannot read this draft right now: %1$s"</string>
+    <string name="trash_cleanup_could_not_finish_it_will_be_checked_ag_55d824" formatted="false">"Trash cleanup could not finish. It will be checked again later."</string>
+    <string name="some_files_could_not_be_measured_these_totals_are_in_40c2fc" formatted="false">"Some files could not be measured. These totals are incomplete. Try again."</string>
+    <string name="cannot_measure_storage_right_now_try_again_8af5eb" formatted="false">"Cannot measure storage right now. Try again."</string>
+    <string name="automatic_cleanup_is_on_existing_trash_items_are_pro_11f991" formatted="false">"Automatic cleanup is on. Existing trash items are protected for at least 30 more days."</string>
+    <string name="automatic_cleanup_is_off_222551" formatted="false">"Automatic cleanup is off."</string>
+    <string name="this_draft_could_not_be_saved_cd6761">"This draft could not be saved: %1$s"</string>
+    <string name="this_draft_has_already_been_saved_or_discarded_1d7d49" formatted="false">"This draft has already been saved or discarded."</string>
+    <string name="draft_discarded_592450" formatted="false">"Draft discarded"</string>
+    <string name="could_not_add_images_49829a">"Could not add %1$s images: %2$s"</string>
+    <string name="pin_updated_33e68b" formatted="false">"Pin updated"</string>
+    <string name="archived_5cfbea" formatted="false">"Archived"</string>
+    <string name="moved_to_trash_3cb7d2" formatted="false">"Moved to Trash"</string>
+    <string name="restored_6aa9ad" formatted="false">"Restored"</string>
+    <string name="updated_112f98" formatted="false">"Updated"</string>
+    <string name="undone_61063b" formatted="false">"Undone"</string>
+    <string name="restored_to_stash_03315a" formatted="false">"Restored to Stash"</string>
+    <string name="expiry_updated_f637dc" formatted="false">"Expiry updated"</string>
+    <string name="permanently_deleted_b2e5fd" formatted="false">"Permanently deleted"</string>
+    <string name="backup_exported_keep_the_file_in_a_safe_place_234138" formatted="false">"Backup exported. Keep the file in a safe place."</string>
+    <string name="import_complete_items_and_drafts_added_skipped_confl_d6c3a3">"Import complete: %1$s items and %2$s drafts added, %3$s skipped, %4$s conflicts saved separately."</string>
+    <string name="freed_your_items_and_drafts_have_been_preserved_4a8889">"Freed %1$s. Your items and drafts have been preserved."</string>
+    <string name="sharing_was_interrupted_select_the_content_again_d36403" formatted="false">"Sharing was interrupted. Select the content again."</string>
+    <string name="nothing_to_save_share_text_a_web_link_or_images_agai_358d22" formatted="false">"Nothing to save. Share text, a web link, or images again."</string>
+    <string name="custom_c49333" formatted="false">"Custom"</string>
+    <string name="mmm_d_yyyy_hh_mm_01f7fe" formatted="false">"MMM d, yyyy HH:mm"</string>
+    <string name="link_715022" formatted="false">"Link"</string>
+    <string name="image_be8da6" formatted="false">"Image"</string>
+    <string name="text_f4d3da" formatted="false">"Text"</string>
+    <string name="back_11d024" formatted="false">"Back"</string>
+    <string name="choose_expiry_d57079" formatted="false">"Choose expiry"</string>
+    <string name="starts_from_now_or_the_current_expiry_time_whichever_b65780" formatted="false">"Starts from now or the current expiry time, whichever is later."</string>
+    <string name="default_4eea27" formatted="false">" · Default"</string>
+    <string name="custom_date_and_time_490c2f" formatted="false">"Custom date and time"</string>
+    <string name="cancel_4d0b46" formatted="false">"Cancel"</string>
+    <string name="permanently_delete_items_dd2719">"Permanently delete %1$s items?"</string>
+    <string name="their_images_will_also_be_deleted_this_cannot_be_und_009262" formatted="false">"Their images will also be deleted. This cannot be undone."</string>
+    <string name="delete_permanently_a7fadb" formatted="false">"Delete permanently"</string>
+    <string name="stash_c4755b" formatted="false">"Stash"</string>
+    <string name="copied_e381a5" formatted="false">"Copied"</string>
+    <string name="cannot_open_sharing_from_this_screen_return_to_home_f54dd8" formatted="false">"Cannot open sharing from this screen. Return to Home and try again."</string>
+    <string name="the_image_file_is_missing_831f99" formatted="false">"The image file is missing."</string>
+    <string name="share_from_stash_2ea731" formatted="false">"Share from Stash"</string>
+    <string name="item_details_d232aa" formatted="false">"Item details"</string>
+    <string name="edit_item_9799c4" formatted="false">"Edit item"</string>
+    <string name="more_actions_77836d" formatted="false">"More actions"</string>
+    <string name="unpin_cfb5cd" formatted="false">"Unpin"</string>
+    <string name="pin_7bcf18" formatted="false">"Pin"</string>
+    <string name="share_content_965427" formatted="false">"Share content"</string>
+    <string name="archive_ddfde7" formatted="false">"Archive"</string>
+    <string name="move_to_trash_b33b92" formatted="false">"Move to Trash"</string>
+    <string name="this_item_no_longer_exists_00ca1d" formatted="false">"This item no longer exists."</string>
+    <string name="it_may_have_been_permanently_deleted_43985a" formatted="false">"It may have been permanently deleted."</string>
+    <string name="pinned_d7d970" formatted="false">"Pinned"</string>
+    <string name="created_nupdated_687ebe">"Created %1$s\nUpdated %2$s"</string>
+    <string name="copy_content_3aeb16" formatted="false">"Copy content"</string>
+    <string name="larger_text_c5d7f8" formatted="false">"Larger text"</string>
+    <string name="no_valid_web_link_to_open_42ab62" formatted="false">"No valid web link to open."</string>
+    <string name="no_browser_found_to_open_this_link_f5fede" formatted="false">"No browser found to open this link."</string>
+    <string name="open_link_6d02ca" formatted="false">"Open link"</string>
+    <string name="image_tap_for_full_screen_3ea614">"Image %1$s. Tap for full screen."</string>
+    <string name="this_image_is_missing_or_cannot_be_displayed_try_res_ef4561" formatted="false">"This image is missing or cannot be displayed. Try restoring it from a backup."</string>
+    <string name="extract_image_text_293253" formatted="false">"Extract image text"</string>
+    <string name="in_trash_a351bf" formatted="false">"In Trash"</string>
+    <string name="expires_7457c8">"Expires: %1$s"</string>
+    <string name="reminder_70d901" formatted="false">"Reminder: "</string>
+    <string name="stopped_75dddf" formatted="false">"Stopped"</string>
+    <string name="not_needed_069594" formatted="false">"Not needed"</string>
+    <string name="off_b9004e" formatted="false">"Off"</string>
+    <string name="on_but_notifications_are_blocked_47b295" formatted="false">"On, but notifications are blocked"</string>
+    <string name="this_expiry_has_already_been_handled_1fc1db" formatted="false">"This expiry has already been handled"</string>
+    <string name="on_battery_settings_may_delay_delivery_e02e35" formatted="false">"On; battery settings may delay delivery"</string>
+    <string name="extend_expiry_890c1d" formatted="false">"Extend expiry"</string>
+    <string name="share_7bbacf" formatted="false">"Share"</string>
+    <string name="restore_to_stash_edc6e5" formatted="false">"Restore to Stash"</string>
+    <string name="restore_to_its_previous_location_9d40e9" formatted="false">"Restore to its previous location"</string>
+    <string name="copy_4edd1d" formatted="false">"Copy"</string>
+    <string name="close_6c14bd" formatted="false">"Close"</string>
+    <string name="full_screen_image_pinch_to_zoom_03e68e">"Full-screen image %1$s. Pinch to zoom."</string>
+    <string name="this_image_is_missing_or_cannot_be_displayed_18968f" formatted="false">"This image is missing or cannot be displayed."</string>
+    <string name="zoom_out_96c9ec" formatted="false">"Zoom out"</string>
+    <string name="zoom_in_44253e" formatted="false">"Zoom in"</string>
+    <string name="reset_zoom_607baa" formatted="false">"Reset zoom"</string>
+    <string name="close_preview_bf7630" formatted="false">"Close preview"</string>
+    <string name="pinch_to_zoom_swipe_between_images_when_fully_zoomed_750dc7" formatted="false">"Pinch to zoom · Swipe between images when fully zoomed out"</string>
+    <string name="your_item_will_still_be_saved_reminders_need_notific_b2e694" formatted="false">"Your item will still be saved. Reminders need notification permission."</string>
+    <string name="edit_stash_item_b70863" formatted="false">"Edit Stash item"</string>
+    <string name="new_stash_item_177618" formatted="false">"New Stash item"</string>
+    <string name="processing_ce9fd5" formatted="false">"Processing…"</string>
+    <string name="save_item_cd53b4" formatted="false">"Save item"</string>
+    <string name="item_type_149ca4" formatted="false">"Item type"</string>
+    <string name="title_optional_586e89" formatted="false">"Title (optional)"</string>
+    <string name="leave_blank_to_generate_a_title_from_the_content_45edb7" formatted="false">"Leave blank to generate a title from the content"</string>
+    <string name="web_link_and_notes_749cd0" formatted="false">"Web link and notes"</string>
+    <string name="image_notes_optional_65bb0d" formatted="false">"Image notes (optional)"</string>
+    <string name="content_d5db3a" formatted="false">"Content"</string>
+    <string name="add_a_note_about_these_images_8bc856" formatted="false">"Add a note about these images"</string>
+    <string name="useful_now_save_it_for_a_while_3cbca9" formatted="false">"Useful now. Save it for a while."</string>
+    <string name="extract_text_from_an_image_e7ce3e" formatted="false">"Extract text from an image"</string>
+    <string name="images_20_9e70c3">"Images · %1$s/20"</string>
+    <string name="added_image_46e860" formatted="false">"Added image"</string>
+    <string name="remove_image_089db3" formatted="false">"Remove image"</string>
+    <string name="add_images_e53930" formatted="false">"Add images"</string>
+    <string name="original_files_up_to_25_mb_each_up_to_100_mb_per_ite_bc1019" formatted="false">"Original files · Up to 25 MB each · Up to 100 MB per item"</string>
+    <string name="some_images_could_not_be_added_review_the_content_ab_d1245e" formatted="false">"Some images could not be added. Review the content above."</string>
+    <string name="keep_only_the_images_that_were_added_ea0531" formatted="false">"Keep only the images that were added"</string>
+    <string name="expiry_222460" formatted="false">"Expiry"</string>
+    <string name="keep_original_expiry_f11526">"Keep original expiry: %1$s"</string>
+    <string name="items_kept_forever_do_not_need_reminders_258f08" formatted="false">"Items kept forever do not need reminders"</string>
+    <string name="battery_settings_may_delay_reminders_73088a" formatted="false">"Battery settings may delay reminders"</string>
+    <string name="reminders_are_on_but_notifications_are_blocked_you_c_191244" formatted="false">"Reminders are on, but notifications are blocked. You can still save."</string>
+    <string name="open_notification_settings_7c8467" formatted="false">"Open notification settings"</string>
+    <string name="unsaved_content_is_kept_in_local_drafts_d69dca" formatted="false">"Unsaved content is kept in local drafts."</string>
+    <string name="change_item_type_2e00cb" formatted="false">"Change item type?"</string>
+    <string name="images_will_not_be_saved_with_the_type_the_original_bb185f">"Images will not be saved with the %1$s type. The original item changes only when you save."</string>
+    <string name="change_type_9a0d4d" formatted="false">"Change type"</string>
+    <string name="leave_the_editor_701953" formatted="false">"Leave the editor?"</string>
+    <string name="keep_this_draft_for_later_or_discard_these_edits_82b6d3" formatted="false">"Keep this draft for later, or discard these edits."</string>
+    <string name="keep_draft_and_leave_6a93a2" formatted="false">"Keep draft and leave"</string>
+    <string name="discard_b8a81b" formatted="false">"Discard"</string>
+    <string name="keep_editing_3a481b" formatted="false">"Keep editing"</string>
+    <string name="previous_month_69bb16" formatted="false">"Previous month"</string>
+    <string name="_a9eb0a">"%1$s-%2$s"</string>
+    <string name="next_month_8c9b38" formatted="false">"Next month"</string>
+    <string name="m_d274ee" formatted="false">"M"</string>
+    <string name="t_1d5639" formatted="false">"T"</string>
+    <string name="w_49ddb0" formatted="false">"W"</string>
+    <string name="t_4f8874" formatted="false">"T"</string>
+    <string name="f_8f07f5" formatted="false">"F"</string>
+    <string name="s_3d72c7" formatted="false">"S"</string>
+    <string name="s_15917f" formatted="false">"S"</string>
+    <string name="_d6d008">"%1$s-%2$s-%3$s"</string>
+    <string name="hour_00_23_d8ef83" formatted="false">"Hour 00–23"</string>
+    <string name="minute_00_59_5a64f1" formatted="false">"Minute 00–59"</string>
+    <string name="enter_a_valid_hour_and_minute_740564" formatted="false">"Enter a valid hour and minute."</string>
+    <string name="use_this_time_4eb056" formatted="false">"Use this time"</string>
+    <string name="trash_64ea87" formatted="false">"Trash"</string>
+    <string name="processing_656aa6" formatted="false">"Processing"</string>
+    <string name="save_for_now_clear_when_ready_f29c84" formatted="false">"Save for now. Clear when ready."</string>
+    <string name="search_f04090" formatted="false">"Search"</string>
+    <string name="settings_7debf9" formatted="false">"Settings"</string>
+    <string name="empty_trash_4833ca" formatted="false">"Empty Trash"</string>
+    <string name="for_something_you_might_need_later_8e9559" formatted="false">"For something you might need later."</string>
+    <string name="a_second_chance_for_your_information_263ee2" formatted="false">"A second chance for your information."</string>
+    <string name="a_place_for_the_things_you_need_right_now_be93f5" formatted="false">"A place for the things you need right now."</string>
+    <string name="automatic_cleanup_awaits_your_approval_nothing_will_baeebb" formatted="false">"Automatic cleanup awaits your approval. Nothing will be deleted automatically."</string>
+    <string name="automatic_cleanup_is_off_items_remain_until_you_conf_d65130" formatted="false">"Automatic cleanup is off. Items remain until you confirm permanent deletion."</string>
+    <string name="trash_items_are_permanently_deleted_365_days_after_r_6c3ffa" formatted="false">"Trash items are permanently deleted 365 days after removal. Older and imported items have a 30-day protection period."</string>
+    <string name="in_stash_c3acea" formatted="false">"In Stash"</string>
+    <string name="due_soon_810ab2" formatted="false">"Due soon"</string>
+    <string name="drafts_500898">"Drafts · %1$s"</string>
+    <string name="all_778fc8" formatted="false">"All"</string>
+    <string name="more_filters_194b82" formatted="false">"More filters"</string>
+    <string name="show_all_pins_78f06a" formatted="false">"Include unpinned"</string>
+    <string name="pinned_only_26977c" formatted="false">"Pinned only"</string>
+    <string name="any_expiry_1d4f54" formatted="false">"Any expiry"</string>
+    <string name="active_f78d03" formatted="false">"More than a day left"</string>
+    <string name="selected_97408d" formatted="false">" · Selected"</string>
+    <string name="clear_filters_4bbc4e" formatted="false">"Clear filters"</string>
+    <string name="selected_c321a5">"%1$s selected"</string>
+    <string name="select_all_3e44b2" formatted="false">"Select all"</string>
+    <string name="restore_79748c" formatted="false">"Restore"</string>
+    <string name="nothing_here_yet_89a904" formatted="false">"Nothing here yet."</string>
+    <string name="no_archived_items_yet_2455f8" formatted="false">"No archived items yet."</string>
+    <string name="trash_is_empty_8c1269" formatted="false">"Trash is empty."</string>
+    <string name="no_items_match_these_filters_865aae" formatted="false">"No items match these filters."</string>
+    <string name="try_changing_the_filters_9de27b" formatted="false">"Try changing the filters."</string>
+    <string name="keep_information_here_while_it_is_useful_7619a8" formatted="false">"Keep information here while it is useful."</string>
+    <string name="archive_items_you_might_need_again_later_726e9f" formatted="false">"Archive items you might need again later."</string>
+    <string name="removed_items_stay_here_until_you_restore_or_permane_d53409" formatted="false">"Removed items stay here until you restore or permanently delete them."</string>
+    <string name="add_your_first_item_43c3e3" formatted="false">"Add your first item"</string>
+    <string name="other_items_afc2bc" formatted="false">"Other items"</string>
+    <string name="edit_a7f814" formatted="false">"Edit"</string>
+    <string name="more_9b0c6c" formatted="false">"More"</string>
+    <string name="removed_fa5bfc">"Removed %1$s"</string>
+    <string name="archived_b093e8">"Archived %1$s"</string>
+    <string name="more_actions_for_d58ce9">"More actions for %1$s"</string>
+    <string name="image_thumbnail_images_in_total_5ca3e9">"Image thumbnail, %1$s images in total"</string>
+    <string name="recognizing_text_e4a747" formatted="false">"Recognizing text"</string>
+    <string name="recognition_result_569255" formatted="false">"Recognition result"</string>
+    <string name="processing_on_this_device_6284d4">"Processing on this device · %1$s/%2$s"</string>
+    <string name="review_the_text_before_applying_it_your_content_stay_970abb" formatted="false">"Review the text before applying it. Your content stays unchanged until you confirm."</string>
+    <string name="recognized_text_2c7d89" formatted="false">"Recognized text"</string>
+    <string name="suggested_title_optional_c3ea5b" formatted="false">"Suggested title (optional)"</string>
+    <string name="append_to_existing_content_c019e2" formatted="false">"Append to existing content"</string>
+    <string name="replace_existing_content_b74bd9" formatted="false">"Replace existing content"</string>
+    <string name="images_and_recognized_text_stay_on_this_device_save_50b86b" formatted="false">"Images and recognized text stay on this device. Save the item when you are ready."</string>
+    <string name="create_a_text_draft_a2727d" formatted="false">"Create a text draft"</string>
+    <string name="apply_to_content_778190" formatted="false">"Apply to content"</string>
+    <string name="cancel_recognition_0e4d58" formatted="false">"Cancel recognition"</string>
+    <string name="search_titles_content_links_or_image_notes_e9ba15" formatted="false">"Search titles, notes, or extracted numbers"</string>
+    <string name="clear_search_4c60ba" formatted="false">"Clear search"</string>
+    <string name="no_matching_items_262d58" formatted="false">"No matching items."</string>
+    <string name="try_another_keyword_or_search_scope_1d2df8" formatted="false">"Try another keyword or search scope."</string>
+    <string name="clear_selection_ca78d5">"Clear selection · %1$s"</string>
+    <string name="drafts_67ca57" formatted="false">"Drafts"</string>
+    <string name="drafts_stay_on_this_device_they_do_not_count_as_save_bd8711" formatted="false">"Drafts stay on this device. They do not count as saved items or trigger reminders."</string>
+    <string name="no_unfinished_drafts_f4244a" formatted="false">"No unfinished drafts."</string>
+    <string name="interrupted_edits_are_kept_here_97490d" formatted="false">"Interrupted edits are kept here."</string>
+    <string name="editing_draft_13bd30" formatted="false">"Editing draft"</string>
+    <string name="new_draft_9b35b1" formatted="false">"New draft"</string>
+    <string name="discard_draft_feebf0" formatted="false">"Discard draft"</string>
+    <string name="discard_this_draft_f5ad5d" formatted="false">"Discard this draft?"</string>
+    <string name="unsaved_content_will_be_removed_the_original_saved_i_ba290f" formatted="false">"Unsaved content will be removed. The original saved item stays unchanged."</string>
+    <string name="default_reminders_are_on_but_notifications_are_block_c1b771" formatted="false">"Default reminders are on, but notifications are blocked. Saving still works."</string>
+    <string name="processing_local_data_a5e69d" formatted="false">"Processing local data…"</string>
+    <string name="general_1a0fdc" formatted="false">"General"</string>
+    <string name="language_b11ed8" formatted="false">"Language"</string>
+    <string name="language_native_zh" formatted="false">"简体中文"</string>
+    <string name="follow_system_f4bbd9" formatted="false">"Follow system"</string>
+    <string name="default_expiry_35cf25" formatted="false">"Default expiry"</string>
+    <string name="sort_within_groups_dd5412" formatted="false">"Sort within groups"</string>
+    <string name="created_newest_first_4f35bd" formatted="false">"Created · Newest first"</string>
+    <string name="updated_newest_first_8ddc48" formatted="false">"Updated · Newest first"</string>
+    <string name="expiry_soonest_first_5af9a8" formatted="false">"Expiry · Soonest first"</string>
+    <string name="remind_by_default_10bcbe" formatted="false">"Remind by default"</string>
+    <string name="applies_only_to_new_items_existing_reminders_stay_un_e27d76" formatted="false">"Applies only to new items. Existing reminders stay unchanged."</string>
+    <string name="system_notifications_b7575d" formatted="false">"System notifications"</string>
+    <string name="allowed_3dec7f" formatted="false">"Allowed"</string>
+    <string name="blocked_open_system_settings_6f6263" formatted="false">"Blocked · Open system settings"</string>
+    <string name="show_titles_in_notifications_d254b3" formatted="false">"Show titles in notifications"</string>
+    <string name="hidden_by_default_content_is_never_shown_821c50" formatted="false">"Hidden by default; content is never shown"</string>
+    <string name="appearance_09b58a" formatted="false">"Appearance"</string>
+    <string name="light_a17555" formatted="false">"Light"</string>
+    <string name="dark_750642" formatted="false">"Dark"</string>
+    <string name="data_d97701" formatted="false">"Data"</string>
+    <string name="storage_89266e" formatted="false">"Storage"</string>
+    <string name="measuring_a1778d" formatted="false">"Measuring…"</string>
+    <string name="drafts_09254c">"%1$s · %2$s drafts"</string>
+    <string name="automatic_trash_cleanup_06879e" formatted="false">"Automatic trash cleanup"</string>
+    <string name="approval_needed_delete_after_365_days_c85fcc" formatted="false">"Approval needed · Delete after 365 days"</string>
+    <string name="on_keep_for_365_days_older_items_are_protected_53d180" formatted="false">"On · Keep for 365 days; older items are protected"</string>
+    <string name="off_delete_manually_only_74cbf4" formatted="false">"Off · Delete manually only"</string>
+    <string name="clear_unused_cache_830bac" formatted="false">"Clear unused cache"</string>
+    <string name="keep_all_items_images_and_unfinished_drafts_f88b85" formatted="false">"Keep all items, images, and unfinished drafts"</string>
+    <string name="export_local_backup_69e899" formatted="false">"Export local backup"</string>
+    <string name="zip_all_items_images_drafts_and_preferences_14063b" formatted="false">"ZIP: All items, images, drafts, and preferences"</string>
+    <string name="import_local_backup_573c8c" formatted="false">"Import local backup"</string>
+    <string name="merge_safely_without_replacing_existing_content_30d1dd" formatted="false">"Merge safely without replacing existing content"</string>
+    <string name="about_6d749a" formatted="false">"About"</string>
+    <string name="stash_e64d08" formatted="false">"Stash"</string>
+    <string name="open_font_license_noto_sans_sc_901383" formatted="false">"Open font license · Noto Sans SC"</string>
+    <string name="no_account_ads_or_cloud_service_content_and_text_rec_54f311" formatted="false">"No account, ads, or cloud service. Content and text recognition stay on this device. The app requests no network permission and does not read your clipboard or photos in the background. System backup is off."</string>
+    <string name="notification_permission_is_used_only_for_local_remin_a447b3" formatted="false">"Notification permission is used only for local reminders you enable. Battery settings may delay them. Expiry does not delete items. Approved trash cleanup runs after 365 days and respects protection periods."</string>
+    <string name="uninstalling_deletes_local_data_export_a_backup_firs_5bc839" formatted="false">"Uninstalling deletes local data. Export a backup first. ZIP backups are not encrypted; keep them somewhere trusted. Permanent deletion is not secure erasure."</string>
+    <string name="language_is_a_device_setting_importing_a_backup_does_f4c5f9" formatted="false">"Language is a device setting. Importing a backup does not change it."</string>
+    <string name="choose_a_relative_duration_or_keep_forever_for_the_d_bcbbf5" formatted="false">"Choose a relative duration or Keep forever for the default expiry."</string>
+    <string name="the_order_of_home_groups_stays_unchanged_b28931" formatted="false">"The order of Home groups stays unchanged."</string>
+    <string name="export_an_unencrypted_backup_75b8df" formatted="false">"Export an unencrypted backup"</string>
+    <string name="the_backup_contains_all_items_trash_drafts_and_image_49250b" formatted="false">"The backup contains all items, trash, drafts, and images. Anyone with the file can read them. Choose a trusted location."</string>
+    <string name="stash_backup_zip_49fbdd">"Stash-backup-%1$s.zip"</string>
+    <string name="choose_save_location_aadf72" formatted="false">"Choose save location"</string>
+    <string name="merge_backup_4c328b" formatted="false">"Merge backup"</string>
+    <string name="existing_content_is_preserved_identical_content_is_s_7f8893" formatted="false">"Existing content is preserved. Identical content is skipped and conflicts are saved separately. Imported trash is protected for at least 30 more days. Cleanup approval and reminder cooldowns keep their device settings."</string>
+    <string name="also_restore_preferences_77e3ff" formatted="false">"Also restore preferences"</string>
+    <string name="start_import_3d0488" formatted="false">"Start import"</string>
+    <string name="undo_9fcefd" formatted="false">"Undo"</string>
+    <string name="saved_to_stash_175836" formatted="false">"Saved to Stash"</string>
+    <string name="try_again_e2d53a" formatted="false">"Try again"</string>
+    <string name="nothing_to_save_77e1ac" formatted="false">"Nothing to save"</string>
+    <string name="share_text_a_web_link_or_images_again_84d821" formatted="false">"Share text, a web link, or images again."</string>
+    <string name="return_to_source_app_56e541" formatted="false">"Return to source app"</string>
+    <string name="storage_reminder_08da71" formatted="false">"Storage reminder"</string>
+    <string name="app_data_exceeds_1_gb_review_items_you_no_longer_nee_795bc8" formatted="false">"App data exceeds 1 GB. Review items you no longer need to free up storage."</string>
+    <string name="view_storage_3bf0f4" formatted="false">"View storage"</string>
+    <string name="later_1f55a3" formatted="false">"Later"</string>
+    <string name="refresh_storage_totals_6188ce" formatted="false">"Refresh storage totals"</string>
+    <string name="on_device_storage_06727e" formatted="false">"On-device storage"</string>
+    <string name="text_1_gb_1_000_000_000_bytes_excludes_the_app_package_an_34abec" formatted="false">"1 GB = 1,000,000,000 bytes · Excludes the app package and external backups"</string>
+    <string name="measure_again_25e15d" formatted="false">"Measure again"</string>
+    <string name="based_on_actual_file_sizes_counted_once_shared_image_06bb1f" formatted="false">"Based on actual file sizes, counted once. Shared images count toward Stash, Archive, Drafts, then Trash. Item and draft text share the database total. Deleting items may not shrink the database file immediately."</string>
+    <string name="keep_all_saved_images_and_drafts_696483" formatted="false">"Keep all saved images and drafts"</string>
+    <string name="view_expired_items_b53e9c" formatted="false">"View expired items"</string>
+    <string name="expiry_changes_status_only_it_does_not_delete_items_f49b68" formatted="false">"Expiry changes status only; it does not delete items"</string>
+    <string name="manage_archive_7d7b00" formatted="false">"Manage Archive"</string>
+    <string name="review_content_you_may_no_longer_need_684656" formatted="false">"Review content you may no longer need"</string>
+    <string name="manage_trash_84f3d1" formatted="false">"Manage Trash"</string>
+    <string name="restore_items_or_confirm_permanent_deletion_a4c8be" formatted="false">"Restore items or confirm permanent deletion"</string>
+    <string name="export_a_backup_103592" formatted="false">"Export a backup"</string>
+    <string name="save_to_a_trusted_location_outside_the_app_331e33" formatted="false">"Save to a trusted location outside the app"</string>
+    <string name="trash_items_are_permanently_deleted_365_days_after_r_d8b81a" formatted="false">"Trash items are permanently deleted 365 days after removal. Stash and Archive are unaffected.\n\nExisting trash is protected for at least 30 more days when enabled. Imported trash also has 30 days of protection. You can turn this off in Settings at any time."</string>
+    <string name="agree_and_enable_c5c9ce" formatted="false">"Agree and enable"</string>
+    <string name="not_now_2dc8b3" formatted="false">"Not now"</string>
+    <string name="cannot_read_image_f4d941" formatted="false">"Cannot read image"</string>
+    <string name="cleanup_approval_needed_b420ca" formatted="false">"Cleanup approval needed"</string>
+    <string name="removal_time_is_missing_manage_manually_b10dbc" formatted="false">"Removal time is missing · Manage manually"</string>
+    <string name="permanent_deletion_is_due_9c7791" formatted="false">"Permanent deletion is due"</string>
+
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="font_license_title" translatable="false">Noto Sans SC · SIL OFL 1.1</string>
+    <string name="version_label">Version %1$s</string>
+    <plurals name="minutes_left"><item quantity="one">%1$d minute left</item><item quantity="other">%1$d minutes left</item></plurals>
+    <plurals name="hours_left"><item quantity="one">%1$d hour left</item><item quantity="other">%1$d hours left</item></plurals>
+    <plurals name="days_left"><item quantity="one">%1$d day left</item><item quantity="other">%1$d days left</item></plurals>
+    <string name="field_pickup">Pickup code</string>
+    <string name="field_verification">Verification code</string>
+    <string name="field_order">Order or tracking number</string>
+    <string name="field_phone">Phone number</string>
+    <string name="field_date_time">Date or time</string>
+    <string name="field_link">Link</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_other">Other</string>
+    <string name="field_copy">Copy %1$s</string>
+    <string name="field_copied">Copied: %1$s</string>
+    <string name="field_labeled_value">%1$s: %2$s</string>
+    <string name="field_title">%1$s %2$s</string>
+    <string name="key_information">Key information</string>
+    <string name="copy_all_fields">Copy all key information</string>
+    <string name="all_fields_copied">Key information copied</string>
+    <string name="ocr_field_source">Show source text from image recognition</string>
+    <string name="text_field_source">Show source text</string>
+    <string name="hide_source">Hide source text</string>
+    <string name="show_full_text">Original text (full)</string>
+    <string name="collapse_full_text">Collapse original text</string>
+    <string name="retry_key_extraction">Extract key information again</string>
+    <string name="no_key_information">No key information found</string>
+    <string name="edit_recognized_field">Edit %1$s</string>
+    <string name="remove_recognized_field">Remove %1$s</string>
+    <string name="review_recognized_text">Review the values before saving. Tap to edit or swipe left to remove a field.</string>
+    <string name="ocr_no_readable_text">No text found. Try a clearer image or crop it to the area you want to read.</string>
+    <string name="ocr_fields_need_distinct_values">Each field needs a different, non-empty value.</string>
+    <string name="ocr_keep_field_edit">Done</string>
+    <string name="ocr_crop_title">Select an area</string>
+    <string name="ocr_crop_hint">Drag the corners to frame the text you need. A tighter crop can make pickup codes easier to read.</string>
+    <string name="ocr_preview_error">Could not preview this image.</string>
+    <string name="ocr_scan_selection">Scan selection</string>
+    <string name="ocr_scan_whole">Scan whole image</string>
+    <string name="ocr_mode_title">Image recognition type</string>
+    <string name="ocr_mode_auto">Auto</string>
+    <string name="ocr_mode_parcel">Parcel</string>
+    <string name="ocr_mode_order">Order</string>
+    <string name="field_pickup_point">Pickup location</string>
+    <string name="field_task">To-do</string>
+    <string name="recent_draft_continue">Continue editing</string>
+    <string name="expiry_absolute_relative">Due %1$s · %2$s</string>
+    <string name="quick_extend_duration">+%1$s</string>
+    <string name="return_to_stash">Back to Stash</string>
+</resources>

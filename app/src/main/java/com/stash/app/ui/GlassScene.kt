@@ -1,5 +1,8 @@
 package com.stash.app.ui
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.os.Build
 import android.graphics.RuntimeShader
 import android.graphics.Shader
@@ -65,11 +68,26 @@ data class GlassPortalEntry(val bounds: Rect, val alpha: State<Float>, val conte
     val context = LocalContext.current
     val dark = LocalGlassDark.current
     val requestedMotion = LocalGlassMotion.current
-    val motion = remember(requestedMotion) { requestedMotion && runCatching {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0 &&
+    val motionSettings = remember { listOf(Settings.Global.ANIMATOR_DURATION_SCALE,
+        Settings.Global.WINDOW_ANIMATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE) }
+    fun systemMotion(): Boolean = runCatching {
+        motionSettings.all { Settings.Global.getFloat(context.contentResolver, it, 1f) > 0 } &&
             !context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled
-    }.getOrDefault(true) }
+    }.getOrDefault(true)
+    var systemAllowsMotion by remember { mutableStateOf(systemMotion()) }
+    DisposableEffect(context) {
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { systemAllowsMotion = systemMotion() }
+        }
+        val manager = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        val listener = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { systemAllowsMotion = systemMotion() }
+        motionSettings.forEach { context.contentResolver.registerContentObserver(Settings.Global.getUriFor(it), false, observer) }
+        manager.addTouchExplorationStateChangeListener(listener)
+        onDispose { context.contentResolver.unregisterContentObserver(observer);manager.removeTouchExplorationStateChangeListener(listener) }
+    }
+    val motion = requestedMotion && systemAllowsMotion
     var intro by remember { mutableStateOf(showIntro && motion) }
+    LaunchedEffect(motion) { if(!motion) intro = false }
     SideEffect { scene.introActive = intro }
     CompositionLocalProvider(LocalGlassScene provides scene, LocalGlassMotion provides motion) {
         Box(Modifier.fillMaxSize().onGloballyPositioned { scene.origin = it.positionOnScreen() }) {
@@ -108,8 +126,9 @@ data class GlassPortalEntry(val bounds: Rect, val alpha: State<Float>, val conte
     val latest = rememberUpdatedState(content)
     val renderer: @Composable () -> Unit = remember { { latest.value() } }
     val visibility = LocalGlassVisibility.current
+    val motion = LocalGlassMotion.current
     val opacity: State<Float> = if(visibility != null) visibility.transition.animateFloat(
-        transitionSpec = { if(targetState == EnterExitState.Visible) tween(100, delayMillis = 100) else tween(60) }, label = "floating-page-visibility") {
+        transitionSpec = { if(!motion) snap() else if(targetState == EnterExitState.Visible) tween(100, delayMillis = 100) else tween(60) }, label = "floating-page-visibility") {
         if(it == EnterExitState.Visible) 1f else 0f
     } else remember { mutableFloatStateOf(1f) }
     DisposableEffect(scene, id) { onDispose { scene.portals.remove(id) } }
@@ -121,16 +140,7 @@ data class GlassPortalEntry(val bounds: Rect, val alpha: State<Float>, val conte
 }
 
 fun DrawScope.drawOpticalField(dark: Boolean) {
-    drawRect(if(dark) Color(0xFF091A25) else Color(0xFFDFEBF0))
-    val radius = max(size.width, size.height) * .67f
-    val spots = listOf(
-        Triple(Offset(size.width * .10f, size.height * .12f), GlassSky, if(dark) .34f else .58f),
-        Triple(Offset(size.width * .96f, size.height * .29f), Color(0xFFF4CBA6), if(dark) .13f else .43f),
-        Triple(Offset(size.width * .10f, size.height * .80f), GlassMint, if(dark) .24f else .48f),
-        Triple(Offset(size.width * .95f, size.height * .98f), Color(0xFFADADCF), if(dark) .14f else .34f))
-    spots.forEach { (point, color, alpha) ->
-        drawRect(Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), point, radius))
-    }
+    drawRect(if(dark) Color(0xFF181817) else Color(0xFFF7F5EF))
 }
 
 private class GlassPosition { var offset by mutableStateOf(Offset.Zero) }
@@ -148,12 +158,12 @@ private class GlassPosition { var offset by mutableStateOf(Offset.Zero) }
         .drawWithContent {
             val outline = shape.createOutline(size, layoutDirection, this)
             val radius = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 24.dp.toPx()
-            val accent = if(tint != Color.Unspecified && tint.alpha > .01f) tint else GlassSky
+            val accent = if(tint != Color.Unspecified && tint.alpha > .01f) tint else Color(0xFFB3AA94)
             // Low-frequency colored caustic, no black drop-shadow stack.
             val causticCenter = Offset(size.width * .5f, size.height + 5.dp.toPx())
             val causticRadius = size.width * .70f
             withTransform({ scale(1f, .32f, causticCenter) }) {
-                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = if(dark) .10f else .13f), Color.Transparent), causticCenter, causticRadius), causticRadius, causticCenter)
+                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = if(dark) .04f else .045f), Color.Transparent), causticCenter, causticRadius), causticRadius, causticCenter)
             }
             clipPath(Path().apply { addOutline(outline) }) {
                 if(scene != null && scene.ambient.size.width > 0) {
@@ -172,7 +182,7 @@ private class GlassPosition { var offset by mutableStateOf(Offset.Zero) }
                     }
                     translate(-padding, -padding) { drawLayer(sample) }
                 }
-                drawRect(if(dark) Color(0xFF0F2633).copy(alpha = if(strong) .76f else .28f) else Color.White.copy(alpha = if(strong) .68f else .25f))
+                drawRect(if(dark) Color(0xFF262623).copy(alpha = if(strong) .90f else .23f) else Color.White.copy(alpha = if(strong) .90f else .18f))
                 if(tint != Color.Unspecified && tint.alpha > 0) drawRect(tint.copy(alpha = tint.alpha.coerceAtMost(.22f)))
                 drawRect(Brush.linearGradient(listOf(Color.White.copy(alpha = if(dark) .06f else .19f), Color.Transparent, accent.copy(alpha = .035f))))
             }
@@ -243,11 +253,10 @@ private class GlassLens33 {
     Box(Modifier.fillMaxSize().testTag("prism-intro")) {
     Canvas(Modifier.fillMaxSize()) {
         val alpha = (1 - ((progress.value - .78f) / .22f).coerceIn(0f, 1f))
-        drawRect((if(dark) Color(0xFF091A25) else Color(0xFFDFEBF0)).copy(alpha = alpha))
+        drawRect((if(dark) Color(0xFF181817) else Color(0xFFF7F5EF)).copy(alpha = alpha))
         val center = Offset(size.width / 2, size.height * .45f)
         val r = 54.dp.toPx() * (.84f + .16f * progress.value)
         val top = center - Offset(0f, r); val left = center + Offset(-r * .82f, r * .50f); val right = center + Offset(r * .82f, r * .50f)
-        drawCircle(Brush.radialGradient(listOf(GlassSky.copy(alpha = .5f * alpha), GlassMint.copy(alpha = .18f * alpha), Color.Transparent), center, r * 3), r * 3, center)
         listOf(Triple(top, left, GlassSky), Triple(top, right, Color.White), Triple(left, right, GlassMint)).forEach { (a,b,c) ->
             val path = Path().apply { moveTo(center.x, center.y); lineTo(a.x,a.y); lineTo(b.x,b.y); close() }
             drawPath(path, Brush.linearGradient(listOf(c.copy(alpha = .25f * alpha), Color.White.copy(alpha = .85f * alpha)), a, b))
@@ -255,8 +264,8 @@ private class GlassLens33 {
         }
     }
         Column(Modifier.align(Alignment.Center).offset(y = 36.dp).graphicsLayer { alpha = 1 - ((progress.value - .78f) / .22f).coerceIn(0f,1f) }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("暂存", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
-            Text("暂时保存，及时清理。", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+            Text(tr(R.string.stash_c4755b), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(tr(R.string.save_for_now_clear_when_ready_f29c84), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
         }
     }
 }

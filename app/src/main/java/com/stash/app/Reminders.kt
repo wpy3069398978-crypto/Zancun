@@ -1,5 +1,8 @@
 package com.stash.app
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -23,8 +26,8 @@ object ReminderScheduler {
     const val CHANNEL = "stash_expiry"
     fun createChannel(context: Context) {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "到期提醒", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "仅用于你主动开启的暂存到期提醒"; lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
+            NotificationChannel(CHANNEL, tr(R.string.expiry_reminders_ce425c), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tr(R.string.only_for_expiry_reminders_you_choose_to_enable_808d7e); lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             })
     }
     fun permitted(context: Context): Boolean =
@@ -43,7 +46,7 @@ object ReminderScheduler {
         WorkManager.getInstance(context).enqueueUniqueWork("expiry-${item.id}", ExistingWorkPolicy.REPLACE, request)
     }
     fun cancel(context: Context, id: String) {
-        WorkManager.getInstance(context).cancelUniqueWork("expiry-$id")
+        WorkManager.getInstance(context).cancelUniqueWork("expiry-${id}")
         NotificationManagerCompat.from(context).cancel(id.hashCode())
     }
 }
@@ -60,12 +63,12 @@ class ExpiryWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             if(now < expiry) { ReminderScheduler.sync(applicationContext, item); return@withLock Result.success() }
             val prefs = repo.preferences.flow.first()
             val open = Intent(applicationContext, MainActivity::class.java).putExtra("itemId", id)
-                .setData(android.net.Uri.parse("stash://item/$id")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .setData(android.net.Uri.parse("stash://item/${id}")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val pending = PendingIntent.getActivity(applicationContext, id.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val notification = NotificationCompat.Builder(applicationContext, ReminderScheduler.CHANNEL)
                 .setSmallIcon(com.stash.app.R.drawable.ic_notification)
-                .setContentTitle("暂存信息已到期")
-                .setContentText(if(prefs.showNotificationTitle) "「${item.title.take(60)}」已到期，点击查看" else "有一条暂存已到期，点击查看")
+                .setContentTitle(tr(R.string.a_stash_item_has_expired_e8e54a))
+                .setContentText(if(prefs.showNotificationTitle) tr(R.string.has_expired_tap_to_view_64ad24, item.title.take(60)) else tr(R.string.an_item_has_expired_tap_to_view_6040fc))
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(pending).build()
             if(repo.dao.claimNotification(id, expiry, now) == 1) {
                 try { NotificationManagerCompat.from(applicationContext).notify(id.hashCode(), notification) }

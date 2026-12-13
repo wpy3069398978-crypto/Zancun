@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.graphics.Bitmap
 import androidx.core.content.FileProvider
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.stash.app.data.*
@@ -12,6 +13,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipEntry
@@ -95,6 +98,56 @@ class RepositoryTest {
         val again = BackupManager(repo).import(uri, false)
         assertEquals(0, again.added)
         assertEquals(2, repo.dao.all().size)
+    }
+    @Test fun legacyZipRestoresWithoutFieldsAndReviewSurvivesNewZipRoundTrip() = runBlocking {
+        val id = "legacy-parcel"
+        val item = StashItem(id, "Parcel", "取件码 482913", ItemType.TEXT, 1, 2)
+        val row = ItemWithAttachments(item, emptyList())
+        val legacy = outputUri()
+        val manifest = JSONObject().apply {
+            put("format", "stash-backup")
+            put("version", 1)
+            put("items", JSONArray().put(BackupManager.rowJson(row)))
+            put("drafts", JSONArray())
+            put("assets", JSONArray())
+            put("preferences", BackupManager.preferencesJson(AppPreferences()))
+        }
+        target.contentResolver.openOutputStream(legacy)!!.use { output ->
+            ZipOutputStream(output).use { zip ->
+                zip.putNextEntry(ZipEntry("manifest.json"))
+                zip.write(manifest.toString().toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
+        assertEquals(1, BackupManager(repo).import(legacy, false).added)
+        assertEquals(row, repo.dao.find(id))
+        assertTrue(repo.extractSavedFields(id))
+        assertEquals("482913", repo.dao.find(id)!!.extractedFields.single().value)
+        val current = repo.beginEdit(id, AppPreferences())
+        repo.save(current, reviewed = emptyList())
+        assertFalse(repo.extractSavedFields(id))
+        val reviewed = outputUri()
+        BackupManager(repo).export(reviewed)
+        repo.dao.delete(id)
+        assertEquals(1, BackupManager(repo).import(reviewed, false).added)
+        assertTrue(repo.dao.hasReview(id))
+        assertFalse(repo.extractSavedFields(id))
+        assertEquals(item.content, repo.dao.find(id)!!.item.content)
+    }
+
+    @Test fun correctedOcrFieldSurvivesBackupAndDoesNotOverwriteLocalReview() = runBlocking {
+        val field = ExtractedField(FieldType.PICKUP_CODE, "482914", FieldConfidence.HIGH, "取件码 482913")
+        val id = repo.save(EditorDraft(content = field.sourceText, duration = -1), listOf(field))
+        val backup = outputUri()
+        BackupManager(repo).export(backup)
+        repo.dao.delete(id)
+        assertEquals(1, BackupManager(repo).import(backup, false).added)
+        val restored = repo.dao.find(id)!!
+        assertEquals(field, restored.extractedFields.single().extracted())
+        assertTrue(restored.extractedFields.single().fromImage)
+        repo.database.withTransaction { repo.writeFieldReview(id, emptyList()) }
+        assertEquals(0, BackupManager(repo).import(backup, false).added)
+        assertTrue(repo.dao.find(id)!!.extractedFields.isEmpty())
     }
     @Test fun unsafeOrIncompleteBackupLeavesDatabaseUntouched() = runBlocking {
         repo.save(EditorDraft(content = "保持不变", duration = -1))

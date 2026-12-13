@@ -26,9 +26,12 @@ class TimePolicyTest {
         assertEquals(1, TimePolicy.group(item.copy(isPinned = false), now))
     }
     @Test fun noPrematureExpiryInDisplay() {
-        assertTrue(TimePolicy.remaining(now + 1, now).contains("不足1分钟"))
-        assertEquals("已到期", TimePolicy.remaining(now, now))
-        assertEquals("永久保留", TimePolicy.remaining(null, now))
+        assertEquals(TimePolicy.RemainingUnit.MOMENT, TimePolicy.remainingValue(now + 1, now).unit)
+        assertEquals(TimePolicy.RemainingUnit.EXPIRED, TimePolicy.remainingValue(now, now).unit)
+        assertEquals(TimePolicy.RemainingUnit.FOREVER, TimePolicy.remainingValue(null, now).unit)
+        assertEquals(2L, TimePolicy.remainingValue(now + 60_001, now).count)
+        assertEquals(2L, TimePolicy.remainingValue(now + HOUR + 1, now).count)
+
     }
     @Test fun onlySafeWebLinksAreActionable() {
         assertTrue(LinkParser.isSafe("https://example.com/path?q=1"))

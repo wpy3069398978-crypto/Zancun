@@ -1,0 +1,1 @@
+PASS 386 bilingual string/plural resources; format arguments match; no hardcoded Chinese in app Kotlin

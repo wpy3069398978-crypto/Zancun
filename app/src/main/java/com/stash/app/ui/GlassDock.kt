@@ -1,5 +1,8 @@
 package com.stash.app.ui
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Canvas
@@ -13,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.*
@@ -23,16 +25,18 @@ import com.stash.app.data.Storage
 import kotlin.math.*
 
 @Composable fun GlassDock(tab: String, onSelect: (String) -> Unit) {
-    val options = listOf(Triple(Storage.ACTIVE, "暂存", Icons.Outlined.Inventory2), Triple(Storage.ARCHIVED, "归档", Icons.Outlined.Archive), Triple(Storage.TRASHED, "回收站", Icons.Outlined.DeleteOutline))
+    val options = listOf(Triple(Storage.ACTIVE, tr(R.string.stash_c4755b), Icons.Outlined.Inventory2), Triple(Storage.ARCHIVED, tr(R.string.archive_ddfde7), Icons.Outlined.Archive), Triple(Storage.TRASHED, tr(R.string.trash_64ea87), Icons.Outlined.DeleteOutline))
     val index = options.indexOfFirst { it.first == tab }.coerceAtLeast(0)
-    val position by animateFloatAsState(index.toFloat(), spring(.56f, 600f), label = "droplet-position")
+    val motion = LocalGlassMotion.current
+    val animatedPosition by animateFloatAsState(index.toFloat(), if(motion) spring(.56f, 600f) else snap(), label = "droplet-position")
+    val position = if (motion) animatedPosition else index.toFloat()
     val stretch = (1f + abs(index - position) * .22f).coerceAtMost(1.30f)
     var previous by remember { mutableIntStateOf(index) }
     var departure by remember { mutableIntStateOf(index) }
     LaunchedEffect(index) { departure = previous; previous = index }
     val scene = LocalGlassScene.current
-    val haptics = LocalHapticFeedback.current
-    val height = 78.dp + (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f) * 22.dp
+    val haptics = rememberStashHaptics()
+    val height = 76.dp + (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f) * 34.dp
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     GlassPortal(Modifier.fillMaxWidth().height(height + bottom + 18.dp)) {
         Box(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottom + 12.dp)) {
@@ -44,7 +48,7 @@ import kotlin.math.*
                         val to = (position + .5f) * slot.toPx()
                         val separation = abs(to - from)
                         val limit = 64.dp.toPx()
-                        if(separation > 1f && separation < limit) {
+                        if(motion && separation > 1f && separation < limit) {
                             val thickness = 8.dp.toPx() * (1 - separation / limit)
                             val middle = (from + to) / 2
                             val y = size.height / 2
@@ -67,7 +71,7 @@ import kotlin.math.*
                             Column(Modifier.weight(1f).fillMaxHeight().onGloballyPositioned {
                                 scene?.destinations?.set(key, it.positionOnScreen() - scene.origin + Offset(it.size.width / 2f, it.size.height / 2f))
                             }.selectable(tab == key, interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Tab, onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(key)
+                                haptics.light(); onSelect(key)
                             }).graphicsLayer { scaleX = magnify; scaleY = magnify }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Icon(icon, label, Modifier.size(23.dp), tint = if(tab == key) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(label, style = MaterialTheme.typography.labelSmall, color = if(tab == key) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))

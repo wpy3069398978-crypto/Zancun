@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "device": "emulator-5556",
+  "api": 26,
+  "physicalDevice": false,
+  "systemPickerUsed": true,
+  "previewEditedThroughNativeKeyboard": true,
+  "appliedToTextDraft": true,
+  "explicitlySaved": true,
+  "persistedTitle": "取件码A8-6031_reviewed",
+  "persistedContent": "取件码A8-6031\nPickup Code A8-6031\nhttps:/lexample.com/stash",
+  "internetPermission": false,
+  "fixtureOnly": true
+}

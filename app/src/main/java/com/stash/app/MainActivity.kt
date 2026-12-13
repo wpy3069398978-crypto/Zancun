@@ -8,11 +8,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.stash.app.ui.StashApp
 
-open class MainActivity : ComponentActivity() {
+open class MainActivity : androidx.appcompat.app.AppCompatActivity() {
     private val model: StashViewModel by viewModels()
     protected open val shared = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); enableEdgeToEdge()
+        model.localeChanged()
         if(shared) model.receiveShare(intent)
         else if(savedInstanceState == null) model.requestedItem.value = intent.getStringExtra("itemId")
         val app = application as StashApplication
@@ -20,7 +21,7 @@ open class MainActivity : ComponentActivity() {
         app.hasPresentedUi = true
         setContent { StashApp(model, this, shared, intro) }
     }
-    override fun onResume() { super.onResume(); model.refresh() }
+    override fun onResume() { super.onResume(); ReminderScheduler.createChannel(this); model.refresh() }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if(!shared) model.requestedItem.value = intent.getStringExtra("itemId") }
 }
 class ShareActivity : MainActivity() { override val shared = true }

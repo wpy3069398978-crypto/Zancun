@@ -1,0 +1,74 @@
+[
+  {
+    "case": "small-zh",
+    "pixels": "480x852",
+    "density": 240,
+    "fontScale": 1.0,
+    "language": "zh",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "regular-en",
+    "pixels": "720x1600",
+    "density": 320,
+    "fontScale": 1.0,
+    "language": "en",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "tall-cutout-zh",
+    "pixels": "540x1440",
+    "density": 240,
+    "fontScale": 1.3,
+    "language": "zh",
+    "cutout": "tall",
+    "passed": true
+  },
+  {
+    "case": "large-en",
+    "pixels": "1236x2745",
+    "density": 480,
+    "fontScale": 1.0,
+    "language": "en",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "wide-en",
+    "pixels": "1200x1920",
+    "density": 320,
+    "fontScale": 1.0,
+    "language": "en",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "landscape-en",
+    "pixels": "1200x540",
+    "density": 240,
+    "fontScale": 1.0,
+    "language": "en",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "large-font-en",
+    "pixels": "720x1600",
+    "density": 320,
+    "fontScale": 2.0,
+    "language": "en",
+    "cutout": false,
+    "passed": true
+  },
+  {
+    "case": "hole-en",
+    "pixels": "1080x2400",
+    "density": 420,
+    "fontScale": 1.0,
+    "language": "en",
+    "cutout": "hole",
+    "passed": true
+  }
+]

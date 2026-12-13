@@ -1,5 +1,8 @@
 package com.stash.app.ui
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -21,7 +24,7 @@ import kotlin.math.*
 @Composable fun GlassBusyIndicator(modifier: Modifier = Modifier.size(32.dp), strokeWidth: Dp = 2.dp) {
     val phase = glassProgressPhase()
     val ink = MaterialTheme.colorScheme.onSurface
-    Canvas(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate; contentDescription = "正在处理" }) {
+    Canvas(modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate; contentDescription = tr(R.string.processing_656aa6) }) {
         val center = Offset(size.width/2,size.height/2)
         val radius = size.minDimension * .40f
         val points = (0..2).map { i ->

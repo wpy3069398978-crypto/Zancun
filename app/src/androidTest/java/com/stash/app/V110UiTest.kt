@@ -68,7 +68,7 @@ class V110UiTest {
         compose.waitUntil(10000) { compose.onAllNodesWithText("暂存附件").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("storage-list").performScrollToNode(hasText("管理回收站"))
         compose.onNodeWithText("管理回收站").performClick()
-        compose.onNodeWithText("回收站.").assertExists()
+        compose.onNode(hasText("回收站") and hasClickAction().not()).assertExists()
         compose.onNodeWithText("回收站中的信息将在删除365天后自动永久清除。历史及导入内容受30天保护期约束。").assertExists()
     }
     @Test fun controlledCapacityAlertDismissesAndPersistsSevenDayCooldown() {

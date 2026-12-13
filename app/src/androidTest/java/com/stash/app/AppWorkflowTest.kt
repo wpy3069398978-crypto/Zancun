@@ -104,7 +104,8 @@ class AppWorkflowTest {
         compose.onNodeWithText("Campus回收").assertDoesNotExist()
         compose.onNodeWithContentDescription("返回").performClick()
         compose.onNodeWithContentDescription("设置").performClick()
-        compose.onNodeWithText("深色模式").performScrollTo().performClick()
+        compose.onNodeWithTag("settings-list").performScrollToNode(hasText("深色模式"))
+        compose.onNodeWithText("深色模式").performClick()
         compose.waitUntil(10000) { runBlocking(Dispatchers.IO) { repo.preferences.flow.first().theme == "dark" } }
         compose.onNodeWithText("深色模式").assertExists()
     }

@@ -1,0 +1,11 @@
+[
+  {
+    "case": "small-zh",
+    "pixels": "480x852",
+    "density": 240,
+    "fontScale": 1.0,
+    "language": "zh",
+    "cutout": false,
+    "passed": true
+  }
+]

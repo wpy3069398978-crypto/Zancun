@@ -1,5 +1,8 @@
 package com.stash.app.data
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -13,17 +16,17 @@ class UserError(message: String) : IOException(message)
 class FileStore(private val context: Context) {
     val root = File(context.filesDir, "images")
     fun file(path: String): File {
-        if (!Regex("images/[a-zA-Z0-9._-]{1,100}").matches(path) || path.substringAfter('/') in listOf(".", "..")) throw UserError("图片路径无效")
+        if (!Regex("images/[a-zA-Z0-9._-]{1,100}").matches(path) || path.substringAfter('/') in listOf(".", "..")) throw UserError(tr(R.string.invalid_image_path_6c244c))
         return File(root, path.substringAfter('/'))
     }
     fun copy(uri: Uri, current: List<DraftImage>): DraftImage {
-        if(!root.exists() && !root.mkdirs()) throw UserError("无法创建图片目录，请检查可用空间")
-        if (current.size >= MAX_IMAGES) throw UserError("每条最多保存20张图片")
-        if (uri.scheme != "content" && uri.scheme != "android.resource") throw UserError("无法读取这个图片来源")
+        if(!root.exists() && !root.mkdirs()) throw UserError(tr(R.string.cannot_create_the_image_folder_check_available_stora_4986ce))
+        if (current.size >= MAX_IMAGES) throw UserError(tr(R.string.you_can_save_up_to_20_images_per_item_71a4f3))
+        if (uri.scheme != "content" && uri.scheme != "android.resource") throw UserError(tr(R.string.cannot_read_images_from_this_source_5bf133))
         val mime = context.contentResolver.getType(uri) ?: "image/*"
-        if (!mime.startsWith("image/")) throw UserError("请选择图片文件")
+        if (!mime.startsWith("image/")) throw UserError(tr(R.string.select_an_image_file_ed35aa))
         val ext = when(mime) { "image/png" -> "png"; "image/webp" -> "webp"; "image/gif" -> "gif"; "image/heic", "image/heif" -> "heic"; else -> "jpg" }
-        val relative = "images/${UUID.randomUUID()}.$ext"
+        val relative = "images/${UUID.randomUUID()}.${ext}"
         val target = file(relative)
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -33,13 +36,13 @@ class FileStore(private val context: Context) {
                     while (true) {
                         val count = input.read(buffer); if (count < 0) break
                         size += count
-                        if (size > MAX_IMAGE_BYTES) throw UserError("单张图片不能超过25MB")
-                        if (size + current.sumOf { it.size } > MAX_ITEM_BYTES) throw UserError("每条图片合计不能超过100MB")
-                        if (target.parentFile!!.usableSpace < 2 * 1024 * 1024) throw UserError("手机存储空间不足，请清理后重试")
+                        if (size > MAX_IMAGE_BYTES) throw UserError(tr(R.string.each_image_must_be_25_mb_or_smaller_4c8681))
+                        if (size + current.sumOf { it.size } > MAX_ITEM_BYTES) throw UserError(tr(R.string.images_in_one_item_must_total_100_mb_or_less_74cfe7))
+                        if (target.parentFile!!.usableSpace < 2 * 1024 * 1024) throw UserError(tr(R.string.your_device_is_low_on_storage_free_some_space_and_tr_706319))
                         out.write(buffer, 0, count)
                     }
                 }
-            } ?: throw UserError("图片授权已失效，请重新选择")
+            } ?: throw UserError(tr(R.string.image_access_has_expired_select_it_again_47d78c))
             validateImage(target)
             return DraftImage(relative, mime.takeUnless { it == "image/*" } ?: detectMime(target), target.length())
         } catch (e: Exception) { target.delete(); throw e }
@@ -47,7 +50,7 @@ class FileStore(private val context: Context) {
     fun validateImage(file: File) {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, options)
-        if (file.length() == 0L || options.outWidth <= 0 || options.outHeight <= 0) throw UserError("图片损坏或格式不受支持")
+        if (file.length() == 0L || options.outWidth <= 0 || options.outHeight <= 0) throw UserError(tr(R.string.this_image_is_damaged_or_its_format_is_not_supported_cf1aec))
     }
     private fun detectMime(file: File): String {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }

@@ -1,0 +1,8 @@
+{
+  "device": "emulator-5554",
+  "physicalDevice": false,
+  "ownedFixtures": true,
+  "partialAndFullSwipe": true,
+  "explicitArchive": true,
+  "settingsAndDialog": true
+}

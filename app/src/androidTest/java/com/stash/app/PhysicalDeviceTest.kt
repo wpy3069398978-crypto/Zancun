@@ -131,7 +131,8 @@ class PhysicalDeviceTest {
         compose.onNodeWithText("保存暂存").performClick()
         val saved = awaitItem(title)
         open(saved.item.id)
-        compose.onNodeWithText("复制内容").performClick()
+        detailClick("原文（全文）")
+        detailClick("复制内容")
         compose.runOnIdle {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             assertEquals(prefix + "取件码 8-2-6031", clipboard.primaryClip!!.getItemAt(0).text.toString())
@@ -140,8 +141,8 @@ class PhysicalDeviceTest {
         compose.onNodeWithText("置顶").performClick()
         compose.waitUntil(10000) { item(title)?.item?.isPinned == true }
         val previousExpiry = item(title)!!.item.expiresAt!!
-        detailClick("延长有效期"); compose.onNodeWithText("3天").performClick()
-        compose.waitUntil(10000) { item(title)?.item?.expiresAt == previousExpiry + 3*DAY }
+        detailClick("+7天")
+        compose.waitUntil(10000) { item(title)?.item?.expiresAt == previousExpiry + 7*DAY }
         screenshot("phone-text-detail.png")
         detailClick("归档")
         compose.waitUntil(10000) { item(title)?.item?.status == Storage.ARCHIVED }
@@ -169,7 +170,7 @@ class PhysicalDeviceTest {
         awaitItem(title); waitForMain()
         recreateMain()
         compose.onNodeWithContentDescription("搜索").performClick()
-        compose.onNodeWithText("搜索标题、正文、链接或图片说明").performTextInput(title)
+        compose.onNodeWithTag("stash-search-input").performTextInput(title)
         compose.waitUntil(10000) { compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() }
         val row = item(title)!!
         assertEquals(ItemType.LINK, row.item.type); assertEquals(content, row.item.content)

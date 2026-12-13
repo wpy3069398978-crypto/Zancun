@@ -1,5 +1,8 @@
 package com.stash.app.ui
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,16 +30,16 @@ import com.stash.app.data.*
     LaunchedEffect(Unit) { vm.checkStorage(true) }
     val colors = listOf(MaterialTheme.colorScheme.onSurface, NormalColor, MaterialTheme.colorScheme.outline, ExpiredColor, SoonColor, MaterialTheme.colorScheme.surfaceVariant)
     Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
-        AppBar("存储空间", back) { GlassIconButton(onClick = { vm.checkStorage(true) }, enabled = !checking) { Icon(Icons.Outlined.Refresh, "刷新存储统计") } }
+        AppBar(tr(R.string.storage_89266e), back) { GlassIconButton(onClick = { vm.checkStorage(true) }, enabled = !checking) { Icon(Icons.Outlined.Refresh, tr(R.string.refresh_storage_totals_6188ce)) } }
     }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).testTag("storage-list"), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding).readingWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).testTag("storage-list"), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
-                Text("本机占用", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(usage?.let { sizeLabel(it.total) } ?: "正在统计…", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 10.dp))
-                Text("1GB = 1,000,000,000 字节 · 不含安装包及应用外备份", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr(R.string.on_device_storage_06727e), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(usage?.let { sizeLabel(it.total) } ?: tr(R.string.measuring_a1778d), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 10.dp))
+                Text(tr(R.string.text_1_gb_1_000_000_000_bytes_excludes_the_app_package_an_34abec), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if(checking) item { GlassProgressIndicator(Modifier.fillMaxWidth()) }
-            error?.let { message -> item { Text(message, color = ExpiredColor); GlassTextButton(onClick = { vm.checkStorage(true) }) { Text("重新统计") } } }
+            error?.let { message -> item { Text(message, color = ExpiredColor); GlassTextButton(onClick = { vm.checkStorage(true) }) { Text(tr(R.string.measure_again_25e15d)) } } }
             usage?.let { snapshot ->
                 item {
                     Canvas(Modifier.fillMaxWidth().height(12.dp)) {
@@ -53,22 +56,22 @@ import com.stash.app.data.*
                         Spacer(Modifier.width(10.dp)); Text(category.label, Modifier.weight(1f)); Text(sizeLabel(snapshot.bytes.getValue(category)), style = MaterialTheme.typography.labelLarge)
                     } }
                 } } }
-                item { Text("按实际文件去重统计。共享附件优先计入暂存、归档、草稿，再计入回收站；正文及草稿文字保存在数据库中，统一计入数据库开销。删除信息不一定立即缩小数据库文件。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(tr(R.string.based_on_actual_file_sizes_counted_once_shared_image_06bb1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             item { GlassPanel(shape = StashDesign.cardShape) { Column {
-                SettingRow("清理无用缓存", "保留所有已保存附件和草稿", !busy) { vm.cleanCache {} }
-                SettingRow("查看已到期信息", "到期仅改变状态，不会自动删除") { browse(Storage.ACTIVE, "EXPIRED") }
-                SettingRow("管理归档信息", "检查以后可能不再需要的内容") { browse(Storage.ARCHIVED, "ALL") }
-                SettingRow("管理回收站", "恢复或确认永久删除") { browse(Storage.TRASHED, "ALL") }
-                SettingRow("导出数据备份", "保存到应用外的可信位置", !busy, export)
+                SettingRow(tr(R.string.clear_unused_cache_830bac), tr(R.string.keep_all_saved_images_and_drafts_696483), !busy) { vm.cleanCache {} }
+                SettingRow(tr(R.string.view_expired_items_b53e9c), tr(R.string.expiry_changes_status_only_it_does_not_delete_items_f49b68)) { browse(Storage.ACTIVE, "EXPIRED") }
+                SettingRow(tr(R.string.manage_archive_7d7b00), tr(R.string.review_content_you_may_no_longer_need_684656)) { browse(Storage.ARCHIVED, "ALL") }
+                SettingRow(tr(R.string.manage_trash_84f3d1), tr(R.string.restore_items_or_confirm_permanent_deletion_a4c8be)) { browse(Storage.TRASHED, "ALL") }
+                SettingRow(tr(R.string.export_a_backup_103592), tr(R.string.save_to_a_trusted_location_outside_the_app_331e33), !busy, export)
             } } }
         }
     }
 }
 
 @Composable fun CleanupRuleDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    GlassAlertDialog(onDismissRequest = onDismiss, title = { Text("回收站自动清理") },
-        text = { Text("回收站中的信息将在删除365天后自动永久清除。暂存和归档内容不受影响。\n\n开启后，已有回收站内容至少再保留30天；导入备份中的回收站内容也有30天保护期。你可以随时在设置中关闭。", Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { GlassTextButton(onClick = onConfirm) { Text("同意并开启") } },
-        dismissButton = { GlassTextButton(onClick = onDismiss) { Text("暂不开启") } })
+    GlassAlertDialog(onDismissRequest = onDismiss, title = { Text(tr(R.string.automatic_trash_cleanup_06879e)) },
+        text = { Text(tr(R.string.trash_items_are_permanently_deleted_365_days_after_r_d8b81a), Modifier) },
+        confirmButton = { GlassTextButton(onClick = onConfirm) { Text(tr(R.string.agree_and_enable_c5c9ce)) } },
+        dismissButton = { GlassTextButton(onClick = onDismiss) { Text(tr(R.string.not_now_2dc8b3)) } })
 }

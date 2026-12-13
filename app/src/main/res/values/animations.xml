@@ -1,0 +1,10 @@
+<resources>
+    <style name="GlassDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/glass_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/glass_dialog_exit</item>
+    </style>
+    <style name="GlassSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/glass_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/glass_sheet_exit</item>
+    </style>
+</resources>

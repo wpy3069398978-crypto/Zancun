@@ -1,5 +1,8 @@
 package com.stash.app.ui
 
+import com.stash.app.i18n.tr
+import com.stash.app.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -22,7 +25,7 @@ import java.io.File
         AsyncImage(file, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
             onSuccess = { loading = false; failed = false }, onError = { loading = false; failed = true })
         if(failed) Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.BrokenImage, null); Spacer(Modifier.width(8.dp)); Text("图片无法读取", style = MaterialTheme.typography.labelSmall)
+            Icon(Icons.Outlined.BrokenImage, null); Spacer(Modifier.width(8.dp)); Text(tr(R.string.cannot_read_image_f4d941), style = MaterialTheme.typography.labelSmall)
         }
     }
 }

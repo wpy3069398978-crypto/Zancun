@@ -47,10 +47,10 @@ class MaintenancePolicyTest {
     }
     @Test fun halfHourLabelsAndExtension() {
         assertEquals(1_800_000L, HALF_HOUR)
-        assertEquals(HALF_HOUR, EXPIRY_OPTIONS.first().first)
-        assertEquals("剩余30分钟", TimePolicy.remaining(now + HALF_HOUR, now))
-        assertEquals("剩余5分钟", TimePolicy.remaining(now + 5 * 60_000, now))
-        assertTrue(TimePolicy.remaining(now + 59_999, now).contains("不足1分钟"))
+        assertEquals(HALF_HOUR, EXPIRY_DURATIONS.first())
+        assertEquals(30L, TimePolicy.remainingValue(now + HALF_HOUR, now).count)
+        assertEquals(5L, TimePolicy.remainingValue(now + 5 * 60_000, now).count)
+        assertEquals(TimePolicy.RemainingUnit.MOMENT, TimePolicy.remainingValue(now + 59_999, now).unit)
         assertEquals(now + HALF_HOUR, TimePolicy.extend(now - DAY, HALF_HOUR, now))
         assertEquals(now + HOUR, TimePolicy.extend(now + HALF_HOUR, HALF_HOUR, now))
     }
